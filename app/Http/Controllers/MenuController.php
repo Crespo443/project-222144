@@ -6,185 +6,148 @@ use Illuminate\Http\Request;
 
 class MenuController extends Controller
 {
-    // Authentication Pages
     public function showLoginPage()
     {
-        return view('auth.login');
+        return view('login');
     }
 
     public function processLogin(Request $request)
     {
-        // Login logic here
-        return redirect('/index');
+        return view('postIndex');
     }
 
     public function processLogout()
     {
-        // Logout logic here
-        return redirect('/');
+        return view('login');
     }
 
     public function showRegisterPage()
     {
-        return view('auth.register');
+        return view('register');
     }
 
-    public function processRegister(Request $request)
+    public function processRegister()
     {
-        // Register logic here
-        return redirect('/');
+        return redirect('login');
     }
 
-    public function showForgotPasswordPage()
-    {
-        return view('auth.forgot-password');
-    }
-
-    public function processForgotPassword(Request $request)
-    {
-        // Forgot password logic here
-        return back();
-    }
-
-    public function processResetPassword(Request $request)
-    {
-        // Reset password logic here
-        return redirect('/');
-    }
-
-    public function updateUserPassword(Request $request)
-    {
-        // Update password logic here
-        return back();
-    }
-
-    // Post Pages
     public function showPostsIndex()
     {
-        return view('post.index');
+        return view('postIndex');
     }
 
     public function showFollowingPosts()
     {
-        return view('post.following');
+        return view('postIndex');
     }
 
     public function showMyPosts()
     {
-        return view('post.my-posts');
+        return view('postIndex');
     }
 
     public function showCreatePostPage()
     {
-        return view('post.create');
+        return view('postCreate');
     }
 
     public function processCreatePost(Request $request)
     {
-        // Create post logic here
-        return redirect('/index');
+        return view('postIndex');
     }
 
     public function showEditPostPage($slug)
     {
-        return view('post.edit');
+        return view('postEdit');
     }
 
-    public function processUpdatePost(Request $request, $id)
+    public function processUpdatePost()
     {
-        // Update post logic here
-        return back();
+        return view('postIndex');
     }
 
-    public function processDeletePost($id)
+    public function processDeletePost()
     {
-        // Delete post logic here
-        return redirect('/index');
+        return view('postIndex');
     }
 
-    public function showPostDetail($username, $slug)
+    public function showPostDetail()
     {
-        return view('post.show');
+        return view('postShow');
     }
 
-    // Profile Pages
-    public function showUserProfile($username)
+    public function showMyPostDetail()
     {
-        return view('profile.show');
+        return view('mypost');
+    }
+
+    public function showUserProfile()
+    {
+        return view('profileShow');
     }
 
     public function showEditProfilePage()
     {
-        return view('profile.edit');
+        return view('profileEdit');
     }
 
-    public function processUpdateProfile(Request $request)
+    public function processUpdateProfile()
     {
-        // Update profile logic here
         return back();
     }
 
     public function processDeleteProfile()
     {
-        // Delete profile logic here
         return redirect('/');
     }
 
-    // Interaction Features
     public function processClap($postId)
     {
-        // Clap logic here
         return back();
     }
 
-    public function processComment(Request $request, $slug)
+    public function processComment()
     {
-        // Comment logic here
         return back();
     }
 
-    public function processFollow($username)
+    public function processFollow()
     {
-        // Follow logic here
         return back();
     }
 
-    // Admin Pages
     public function showAdminDashboard()
     {
-        return view('admin.dashboard');
+        return view('adminDashboard');
     }
 
     public function showAdminUsers()
     {
-        return view('admin.users');
+        return view('adminUsers');
     }
 
     public function showAdminPosts()
     {
-        return view('admin.posts');
+        return view('adminPosts');
     }
 
     public function showAdminComments()
     {
-        return view('admin.comments');
+        return view('adminComments');
     }
 
-    public function processAdminDeleteUser($userId)
+    public function processAdminDeleteUser()
     {
-        // Delete user logic here
         return back();
     }
 
-    public function processAdminDeletePost($postId)
+    public function processAdminDeletePost()
     {
-        // Delete post logic here
         return back();
     }
 
-    public function processAdminDeleteComment($commentId)
+    public function processAdminDeleteComment()
     {
-        // Delete comment logic here
         return back();
     }
 }
