@@ -28,7 +28,7 @@ class MenuController extends Controller
 
     public function processRegister()
     {
-        return redirect('login');
+        return view('login');
     }
 
     public function showPostsIndex()
