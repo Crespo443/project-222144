@@ -27,13 +27,13 @@ class LoginController extends Controller
         if (!$user) {
             return back()->withErrors([
                 'email' => 'Email not found.',
-            ])->withInput();
+            ]);
         }
 
         if (!Hash::check($request->password, $user->password)) {
             return back()->withErrors([
                 'password' => 'Incorrect password.',
-            ])->withInput();
+            ]);
         }
 
         session([
