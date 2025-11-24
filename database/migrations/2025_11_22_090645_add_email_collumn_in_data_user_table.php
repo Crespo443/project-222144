@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('data_user', function (Blueprint $table) {
-            //
+            $table->string('email')->unique()->after('username');
         });
     }
 
@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('data_user', function (Blueprint $table) {
-            //
+            $table->dropColumn('email');
         });
     }
 };

@@ -1,12 +1,14 @@
 <?php
 
+use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MenuController;
 use Illuminate\Support\Facades\Route;
 
 
-Route::get('/', [MenuController::class, 'showLoginPage']);
-Route::post('/', [MenuController::class, 'processLogin']);
-Route::post('/logout', [MenuController::class, 'processLogout']);
+Route::get('/', [LoginController::class, 'showLoginPage']);
+Route::post('/', [LoginController::class, 'processLogin']);
+Route::post('/logout', [LoginController::class, 'processLogout']);
+
 
 Route::get('/register', [MenuController::class, 'showRegisterPage']);
 Route::post('/register', [MenuController::class, 'processRegister']);

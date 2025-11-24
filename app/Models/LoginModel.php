@@ -6,5 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class LoginModel extends Model
 {
-    //
+    protected $table = 'data_user';
+    protected $fillable = ['name','username', 'email', 'role'];
 }

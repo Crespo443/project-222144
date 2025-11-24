@@ -3,24 +3,12 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\LoginModel;
+use Illuminate\Support\Facades\Hash;
 
 class MenuController extends Controller
 {
-    public function showLoginPage()
-    {
-        return view('login');
-    }
-
-    public function processLogin(Request $request)
-    {
-        return view('postIndex');
-    }
-
-    public function processLogout()
-    {
-        return view('login');
-    }
-
+    
     public function showRegisterPage()
     {
         return view('register');

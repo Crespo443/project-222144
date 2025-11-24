@@ -38,7 +38,10 @@
                         <label for="email" class="block font-medium text-sm text-gray-700">Email</label>
                         <input id="email"
                             class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                            type="email" name="email" autofocus autocomplete="username">
+                            type="email" name="email" value="{{ old('email') }}" autofocus autocomplete="username">
+                        @error('email')
+                            <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
+                        @enderror
                     </div>
 
                     <!-- Password -->
@@ -47,6 +50,9 @@
                         <input id="password"
                             class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                             type="password" name="password" autocomplete="current-password">
+                        @error('password')
+                            <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
+                        @enderror
                     </div>
 
                     <div class="flex items-baseline justify-between mt-4">
@@ -76,4 +82,5 @@
         </div>
     </div>
 </body>
+
 </html>
