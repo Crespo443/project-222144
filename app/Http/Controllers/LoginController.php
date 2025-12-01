@@ -50,9 +50,4 @@ class LoginController extends Controller
         return redirect('/index')->with('success', 'Login successful! Welcome, ' . $user->name . '!');
     }
 
-    public function processLogout()
-    {
-        session()->flush();
-        return redirect('/')->with('success', 'Logged out successfully');
-    }
 }

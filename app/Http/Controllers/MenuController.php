@@ -138,4 +138,9 @@ class MenuController extends Controller
     {
         return back();
     }
+
+    public function processLogout()
+    {
+        return redirect('/');
+    }
 }

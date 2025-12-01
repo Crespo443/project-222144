@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LoginController::class, 'showLoginPage']);
 Route::post('/', [LoginController::class, 'processLogin']);
-Route::post('/logout', [LoginController::class, 'processLogout']);
+Route::post('/logout', [MenuController::class, 'processLogout']);
 
 
 Route::get('/register', [MenuController::class, 'showRegisterPage']);
