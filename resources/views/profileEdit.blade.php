@@ -17,7 +17,7 @@
 </head>
 
 <body class="font-display bg-background-light dark:bg-background-dark antialiased">
-    <div class="min-h-screen">
+    <div>
         <!-- Navigation -->
         <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
             <!-- Primary Navigation Menu -->

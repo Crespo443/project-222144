@@ -9,7 +9,6 @@ Route::get('/', [LoginController::class, 'showLoginPage']);
 Route::post('/', [LoginController::class, 'processLogin']);
 Route::post('/logout', [MenuController::class, 'processLogout']);
 
-
 Route::get('/register', [MenuController::class, 'showRegisterPage']);
 Route::post('/register', [MenuController::class, 'processRegister']);
 
