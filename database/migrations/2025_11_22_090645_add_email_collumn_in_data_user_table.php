@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::table('data_user', function (Blueprint $table) {
             $table->string('email')->unique()->after('username');
+            $table->text('bio')->nullable()->after('email');
         });
     }
 
@@ -22,7 +23,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('data_user', function (Blueprint $table) {
-            $table->dropColumn('email');
+            $table->dropColumn(['email', 'bio']);
         });
     }
 };

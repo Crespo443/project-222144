@@ -250,15 +250,21 @@
                                 </p>
                             </header>
 
+                            @if (session('success'))
+                                <div class="mt-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
+                                    {{ session('success') }}
+                                </div>
+                            @endif
+
                             <form method="post" action="/profile" class="mt-6 space-y-6"
                                 enctype="multipart/form-data">
                                 @csrf
-                                @method('patch')
 
                                 <div>
                                     <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
                                         alt="John Doe" class="rounded-full h-20 w-20 object-cover">
                                 </div>
+
 
                                 <!-- Image -->
                                 <div>
@@ -273,7 +279,11 @@
                                     <label for="name" class="block font-medium text-sm text-gray-700">Name</label>
                                     <input id="name" name="name" type="text"
                                         class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                        value="John Doe" required autofocus autocomplete="name" />
+                                        value="{{ old('name', $user->name) }}" required autofocus
+                                        autocomplete="name" />
+                                    @error('name')
+                                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <div>
@@ -281,7 +291,11 @@
                                         class="block font-medium text-sm text-gray-700">Username</label>
                                     <input id="username" name="username" type="text"
                                         class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                        value="john_doe" required autofocus autocomplete="username" />
+                                        value="{{ old('username', $user->username) }}" required autofocus
+                                        autocomplete="username" />
+                                    @error('username')
+                                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <div>
@@ -289,7 +303,10 @@
                                         class="block font-medium text-sm text-gray-700">Email</label>
                                     <input id="email" name="email" type="email"
                                         class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                        value="john@example.com" required autocomplete="username" />
+                                        value="{{ old('email', $user->email) }}" required autocomplete="username" />
+                                    @error('email')
+                                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <!-- Bio -->
@@ -297,11 +314,14 @@
                                     <label for="bio" class="block font-medium text-sm text-gray-700">Bio</label>
                                     <textarea id="bio"
                                         class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                        name="bio" rows="4">A passionate developer who loves coding and creating amazing applications.</textarea>
+                                        name="bio" rows="4">{{ $user->bio }}</textarea>
+                                    @error('bio')
+                                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <div class="flex items-center gap-4">
-                                    <button type="button" onclick="alert('Profile Updated Successfully')"
+                                    <button type="submit"
                                         class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">Save</button>
                                 </div>
                             </form>
@@ -325,7 +345,7 @@
 
                             <form method="post" action="/password" class="mt-6 space-y-6">
                                 @csrf
-                                @method('put')
+
 
                                 <div>
                                     <label for="update_password_current_password"

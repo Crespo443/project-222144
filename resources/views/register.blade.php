@@ -38,7 +38,10 @@
                         <label for="name" class="block font-medium text-sm text-gray-700">Name</label>
                         <input id="name"
                             class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                            type="text" name="name" autofocus autocomplete="name">
+                            type="text" name="name" value="{{ old('name') }}" autofocus autocomplete="name">
+                        @error('name')
+                            <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
+                        @enderror
                     </div>
 
                     <!-- Username -->
@@ -46,7 +49,10 @@
                         <label for="username" class="block font-medium text-sm text-gray-700">Username</label>
                         <input id="username"
                             class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                            type="text" name="username" autocomplete="username">
+                            type="text" name="username" value="{{ old('username') }}" autocomplete="username">
+                        @error('username')
+                            <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
+                        @enderror
                     </div>
 
                     <!-- Email Address -->
@@ -54,7 +60,10 @@
                         <label for="email" class="block font-medium text-sm text-gray-700">Email</label>
                         <input id="email"
                             class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                            type="email" name="email" autocomplete="username">
+                            type="email" name="email" value="{{ old('email') }}" autocomplete="username">
+                        @error('email')
+                            <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
+                        @enderror
                     </div>
 
                     <!-- Password -->
@@ -63,6 +72,9 @@
                         <input id="password"
                             class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                             type="password" name="password" autocomplete="new-password">
+                        @error('password')
+                            <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
+                        @enderror
                     </div>
 
                     <!-- Confirm Password -->
@@ -72,6 +84,9 @@
                         <input id="password_confirmation"
                             class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                             type="password" name="password_confirmation" autocomplete="new-password">
+                        @error('password_confirmation')
+                            <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
+                        @enderror
                     </div>
 
                     <div class="flex items-center justify-end mt-4">
