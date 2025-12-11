@@ -56,4 +56,26 @@ class ProfileController extends Controller
 
         return back()->with('success', 'Profile updated successfully!');
     }
+
+    public function processUpdatePassword(Request $request)
+    {
+        $id = session('user_id');
+        $user = data_user_model::find($id);
+
+        $request->validate([
+            'current_password' => 'required',
+            'password' => 'required|string|min:6|confirmed',
+        ]);
+
+        $passwordMatch = Hash::check($request->current_password, $user->password);
+        if (!$passwordMatch) {
+            return back()->withErrors(['current_password' => 'Current password is incorrect']);
+        }
+
+        $user->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        return back()->with('success', 'Password updated successfully!');
+    }
 }

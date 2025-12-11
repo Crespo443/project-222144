@@ -13,7 +13,6 @@ Route::post('/logout', [MenuController::class, 'processLogout']);
 
 Route::get('/register', [RegisterController::class, 'showRegisterPage']);
 Route::post('/register', [RegisterController::class, 'processRegister']);
-Route::put('/password', [MenuController::class, 'updateUserPassword']);
 
 Route::middleware(['cekRole:user'])->group(function () {
     Route::get('/index', [MenuController::class, 'showPostsIndex']);
@@ -25,7 +24,8 @@ Route::middleware(['cekRole:user'])->group(function () {
     Route::post('/post/{post}', [MenuController::class, 'processUpdatePost']);
     Route::delete('/post/{post}', [MenuController::class, 'processDeletePost']);
     Route::get('/@{username}/mypost/{slug}', [MenuController::class, 'showMyPostDetail']);
-
+    
+    Route::post('/password', [ProfileController::class, 'processUpdatePassword']);
     Route::get('/profile', [ProfileController::class, 'showEditProfilePage']);
     Route::post('/profile', [ProfileController::class, 'processUpdateProfile']);
 

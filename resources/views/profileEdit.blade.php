@@ -343,6 +343,8 @@
                                 </p>
                             </header>
 
+                          
+
                             <form method="post" action="/password" class="mt-6 space-y-6">
                                 @csrf
 
@@ -354,6 +356,9 @@
                                         type="password"
                                         class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                         autocomplete="current-password" />
+                                    @error('current_password')
+                                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <div>
@@ -362,6 +367,9 @@
                                     <input id="update_password_password" name="password" type="password"
                                         class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                         autocomplete="new-password" />
+                                    @error('password')
+                                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <div>
@@ -371,10 +379,13 @@
                                         type="password"
                                         class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                         autocomplete="new-password" />
+                                    @error('password_confirmation')
+                                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <div class="flex items-center gap-4">
-                                    <button type="button" onclick="alert('Password Updated Successfully')"
+                                    <button type="submit"
                                         class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">Save</button>
                                 </div>
                             </form>
