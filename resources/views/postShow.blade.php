@@ -227,87 +227,104 @@
         <main>
             <div class="py-4">
                 <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+                    @if (session('success'))
+                        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-8">
-                        <h1 class="text-2xl mb-4">Getting Started with Laravel 11</h1>
+                        <h1 class="text-2xl mb-4">{{ $post->title }}</h1>
 
                         <!-- User Info -->
                         <div class="flex gap-4">
                             <div class="flex-shrink-0">
                                 <div
                                     class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
-                                    J
+                                    {{ strtoupper(substr($post->user->name, 0, 1)) }}
                                 </div>
                             </div>
 
                             <div>
                                 <div>
-                                    <a href="/@john_doe" class="hover:underline font-semibold">
-                                        John Doe
+                                    <a href="/{{'@' . $post->user->username }}" class="hover:underline font-semibold">
+                                        {{ $post->user->name }}
                                     </a>
                                 </div>
 
                                 <div class="flex gap-2 text-sm text-gray-500">
-                                    3 min read
+                                    {{ ceil(str_word_count($post->content) / 200) }} min read
                                     &middot;
-                                    Nov 01, 2025
+                                    {{ $post->created_at->format('M d, Y') }}
                                 </div>
                             </div>
                         </div>
 
+                        <!-- Edit/Delete Buttons (Only for own posts) -->
+                        @if ($post->user_id == session('user_id'))
+                            <div class="py-4 mt-8 border-t border-b border-gray-200">
+                                <div class="flex gap-3">
+                                    <a href="/post/{{ $post->slug }}"
+                                        class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                                        Edit Post
+                                    </a>
+                                    <form method='post' action="/post/{{ $post->id }}">
+                                        @csrf
+                                        @method('Delete')
+                                        <button type="submit"
+                                            onclick="return confirm('Are you sure you want to delete this post?')"
+                                            class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                                            Delete Post
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        @endif
+
                         <!-- Content Section -->
                         <div class="mt-8">
-                            <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                alt="Getting Started with Laravel 11" class="w-full rounded-lg">
+                            <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}"
+                                class="w-full rounded-lg">
 
                             <div class="mt-4 text-gray-700 leading-relaxed">
-                                Learn the basics of Laravel 11 and how to build modern web applications with the latest
-                                features. Laravel 11 brings new features and improvements that make development faster
-                                and more
-                                enjoyable. This comprehensive guide will walk you through everything you need to know to
-                                get
-                                started with Laravel 11.
+                                {{ $post->content }}
                             </div>
                         </div>
 
                         <div class="mt-8">
                             <span class="px-4 py-2 bg-gray-200 rounded-2xl text-sm">
-                                Technology
+                                {{ $post->genre }}
                             </span>
                         </div>
 
                         <!-- Claps Section -->
-                        <div class="mt-8 py-4 border-t border-gray-200" x-data="{ clapped: false, clapsCount: 42 }">
-                            <button
-                                @click="
-                        clapped = !clapped;
-                        clapsCount = clapped ? clapsCount + 1 : clapsCount - 1;
-                        alert(clapped ? 'You clapped for this post!' : 'You unclapped this post!');"
-                                class="flex items-center gap-2 transition-colors duration-200"
-                                :class="clapped ? 'text-indigo-600' : 'text-gray-600 hover:text-gray-800'">
-                                <svg xmlns="http://www.w3.org/2000/svg" :fill="clapped ? 'currentColor' : 'none'"
-                                    viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
-                                    class="w-6 h-6 transition-all duration-200" :class="clapped ? 'scale-110' : ''">
+                        <div class="mt-8 py-4 border-t border-gray-200">
+                            <a href="/clap/{{ $post->id }}"
+                                class="flex items-center gap-2 transition-colors duration-200 {{ $isClapped ? 'text-indigo-600' : 'text-gray-600 hover:text-gray-800' }}">
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                    fill="{{ $isClapped ? 'currentColor' : 'none' }}" viewBox="0 0 24 24"
+                                    stroke-width="1.5" stroke="currentColor"
+                                    class="w-6 h-6 transition-all duration-200">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M6.633 10.25c.806 0 1.533-.446 2.031-1.08a9.041 9.041 0 0 1 2.861-2.4c.723-.384 1.35-.956 1.653-1.715a4.498 4.498 0 0 0 .322-1.672V2.75a.75.75 0 0 1 .75-.75 2.25 2.25 0 0 1 2.25 2.25c0 1.152-.26 2.243-.723 3.218-.266.558.107 1.282.725 1.282m0 0h3.126c1.026 0 1.945.694 2.054 1.715.045.422.068.85.068 1.285a11.95 11.95 0 0 1-2.649 7.521c-.388.482-.987.729-1.605.729H13.48c-.483 0-.964-.078-1.423-.23l-3.114-1.04a4.501 4.501 0 0 0-1.423-.23H5.904m10.598-9.75H14.25M5.904 18.5c.083.205.173.405.27.602.197.4-.078.898-.523.898h-.908c-.889 0-1.713-.518-1.972-1.368a12 12 0 0 1-.521-3.507c0-1.553.295-3.036.831-4.398C3.387 9.953 4.167 9.5 5 9.5h1.053c.472 0 .745.556.5.96a8.958 8.958 0 0 0-1.302 4.665c0 1.194.232 2.333.654 3.375Z" />
                                 </svg>
-                                <span class="font-medium" x-text="clapsCount + ' claps'"></span>
-                            </button>
+                                <span class="font-medium">{{ $clapsCount }} claps</span>
+                            </a>
                         </div>
 
                         <!-- Comments Section -->
                         <div class="mt-12 border-t border-gray-200 pt-8" id="comments">
                             <div class="flex items-center gap-3 mb-6">
-                                <h2 class="text-xl font-semibold">6 Comments</h2>
+                                <h2 class="text-xl font-semibold">{{ $post->comments->count() }} Comments</h2>
                             </div>
 
                             <div class="mb-8">
-                                <form method="POST" action="/post/getting-started-with-laravel-11/comments"
-                                    class="flex gap-4">
+                                <form method="POST" action="/post/{{ $post->slug }}/comments" class="flex gap-4">
                                     @csrf
                                     <div class="flex-shrink-0">
                                         <div
                                             class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
-                                            J
+                                            {{ strtoupper(substr(session('user_name'), 0, 1)) }}
                                         </div>
                                     </div>
                                     <div class="flex-1">
@@ -315,7 +332,7 @@
                                             class="w-full border-2 border-gray-200 rounded-lg focus:border-indigo-500 focus:ring-0 px-4 py-3"></textarea>
 
                                         <div class="flex gap-2 mt-3">
-                                            <button type="submit" onclick="alert('Comment Submmited')"
+                                            <button type="submit"
                                                 class="px-6 py-2.5 bg-indigo-600 text-white font-medium rounded-full hover:bg-indigo-700">
                                                 Comment
                                             </button>
@@ -324,136 +341,34 @@
                                 </form>
                             </div>
 
-                            <!-- Comment 1 -->
-                            <div class="py-6 border-t border-gray-100">
-                                <div class="flex gap-4">
-                                    <div class="flex-shrink-0">
-                                        <div
-                                            class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                            J
-                                        </div>
-                                    </div>
-                                    <div class="flex-1">
-                                        <div class="flex items-center gap-2 mb-2">
-                                            <a href="/@jane_smith" class="font-semibold hover:underline">Jane
-                                                Smith</a>
-                                            <span class="text-sm text-gray-500">Nov 01, 2025</span>
-                                        </div>
-                                        <p class="text-gray-700 mb-3">
-                                            Great article! I learned a lot about Laravel 11. The new features are really
-                                            exciting.
-                                        </p>
-
-                                        <!-- Reply 1 to Comment 1 -->
-                                        <div class="ml-8 mt-4 flex gap-4 border-l-2 border-gray-200 pl-4">
-                                            <div class="flex-shrink-0">
-                                                <div
-                                                    class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-xs">
-                                                    J
-                                                </div>
-                                            </div>
-                                            <div class="flex-1">
-                                                <div class="flex items-center gap-2 mb-2">
-                                                    <a href="/@john_doe"
-                                                        class="font-semibold hover:underline text-sm">John
-                                                        Doe</a>
-                                                    <span class="text-xs text-gray-500">Nov 01, 2025</span>
-                                                </div>
-                                                <p class="text-gray-700 text-sm">
-                                                    Thank you! I'm glad you found it helpful.
-                                                </p>
+                            @forelse($post->comments as $comment)
+                                <!-- Comment {{ $loop->iteration }} -->
+                                <div class="py-6 border-t border-gray-100">
+                                    <div class="flex gap-4">
+                                        <div class="flex-shrink-0">
+                                            <div
+                                                class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
+                                                {{ strtoupper(substr($comment->user->name, 0, 1)) }}
                                             </div>
                                         </div>
-
-                                        <!-- Reply 2 to Comment 1 -->
-                                        <div class="ml-8 mt-4 flex gap-4 border-l-2 border-gray-200 pl-4">
-                                            <div class="flex-shrink-0">
-                                                <div
-                                                    class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-xs">
-                                                    M
-                                                </div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-2 mb-2">
+                                                <a href="/@{{ $comment - > user - > username }}"
+                                                    class="font-semibold hover:underline">{{ $comment->user->name }}</a>
+                                                <span
+                                                    class="text-sm text-gray-500">{{ $comment->created_at->format('M d, Y') }}</span>
                                             </div>
-                                            <div class="flex-1">
-                                                <div class="flex items-center gap-2 mb-2">
-                                                    <a href="/@mike_johnson"
-                                                        class="font-semibold hover:underline text-sm">Mike
-                                                        Johnson</a>
-                                                    <span class="text-xs text-gray-500">Nov 01, 2025</span>
-                                                </div>
-                                                <p class="text-gray-700 text-sm">
-                                                    I agree! Laravel keeps getting better with each version.
-                                                </p>
-                                            </div>
+                                            <p class="text-gray-700 mb-3">
+                                                {{ $comment->body }}
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-
-                            <!-- Comment 2 -->
-                            <div class="py-6 border-t border-gray-100">
-                                <div class="flex gap-4">
-                                    <div class="flex-shrink-0">
-                                        <div
-                                            class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                            M
-                                        </div>
-                                    </div>
-                                    <div class="flex-1">
-                                        <div class="flex items-center gap-2 mb-2">
-                                            <a href="/@mike_johnson" class="font-semibold hover:underline">Mike
-                                                Johnson</a>
-                                            <span class="text-sm text-gray-500">Nov 01, 2025</span>
-                                        </div>
-                                        <p class="text-gray-700 mb-3">
-                                            Can you make a tutorial on Laravel 11 advanced features? That would be
-                                            awesome!
-                                        </p>
-
-                                        <!-- Reply 1 to Comment 2 -->
-                                        <div class="ml-8 mt-4 flex gap-4 border-l-2 border-gray-200 pl-4">
-                                            <div class="flex-shrink-0">
-                                                <div
-                                                    class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-xs">
-                                                    J
-                                                </div>
-                                            </div>
-                                            <div class="flex-1">
-                                                <div class="flex items-center gap-2 mb-2">
-                                                    <a href="/@john_doe"
-                                                        class="font-semibold hover:underline text-sm">John
-                                                        Doe</a>
-                                                    <span class="text-xs text-gray-500">Nov 01, 2025</span>
-                                                </div>
-                                                <p class="text-gray-700 text-sm">
-                                                    Sure! I'll work on that next. Stay tuned!
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
+                            @empty
+                                <div class="py-6 border-t border-gray-100 text-center text-gray-500">
+                                    No comments yet. Be the first to comment!
                                 </div>
-                            </div>
-
-                            <!-- Comment 3 -->
-                            <div class="py-6 border-t border-gray-100">
-                                <div class="flex gap-4">
-                                    <div class="flex-shrink-0">
-                                        <div
-                                            class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                            J
-                                        </div>
-                                    </div>
-                                    <div class="flex-1">
-                                        <div class="flex items-center gap-2 mb-2">
-                                            <a href="/@jane_smith" class="font-semibold hover:underline">Jane
-                                                Smith</a>
-                                            <span class="text-sm text-gray-500">Nov 01, 2025</span>
-                                        </div>
-                                        <p class="text-gray-700">
-                                            The installation process is so much simpler now compared to older versions.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
+                            @endforelse
                         </div>
                         <!-- Comments Section -->
                     </div>

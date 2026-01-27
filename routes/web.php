@@ -23,8 +23,7 @@ Route::middleware(['cekRole:user'])->group(function () {
     Route::get('/post/{slug}', [MenuController::class, 'showEditPostPage']);
     Route::post('/post/{post}', [MenuController::class, 'processUpdatePost']);
     Route::delete('/post/{post}', [MenuController::class, 'processDeletePost']);
-    Route::get('/@{username}/mypost/{slug}', [MenuController::class, 'showMyPostDetail']);
-    
+
     Route::post('/password', [ProfileController::class, 'processUpdatePassword']);
     Route::get('/profile', [ProfileController::class, 'showEditProfilePage']);
     Route::post('/profile', [ProfileController::class, 'processUpdateProfile']);
@@ -40,6 +39,9 @@ Route::middleware(['cekRole:admin'])->group(function () {
     Route::get('/admin/users', [MenuController::class, 'showAdminUsers']);
     Route::get('/admin/posts', [MenuController::class, 'showAdminPosts']);
     Route::get('/admin/comments', [MenuController::class, 'showAdminComments']);
+    Route::delete('/admin/users/{id}', [MenuController::class, 'processAdminDeleteUser']);
+    Route::delete('/admin/posts/{id}', [MenuController::class, 'processAdminDeletePost']);
+    Route::delete('/admin/comments/{id}', [MenuController::class, 'processAdminDeleteComment']);
 });
 
 Route::get('/@{username}/{slug}', [MenuController::class, 'showPostDetail']);

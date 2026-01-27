@@ -236,51 +236,45 @@
                                 <div class="flex justify-center mb-4">
                                     <div
                                         class="w-24 h-24 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-3xl">
-                                        J
+                                        {{ strtoupper(substr($user->name, 0, 1)) }}
                                     </div>
                                 </div>
 
                                 <!-- User Info -->
                                 <div class="text-center mb-4">
-                                    <h2 class="text-xl font-semibold text-gray-900">John Doe</h2>
-                                    <p class="text-gray-500 text-sm mb-2">@john_doe</p>
-                                    <p class="text-gray-600 text-sm">A passionate developer who loves coding and
-                                        creating
-                                        amazing applications. Laravel enthusiast and tech blogger.</p>
+                                    <h2 class="text-xl font-semibold text-gray-900">{{ $user->name }}</h2>
+                                    <p class="text-gray-500 text-sm mb-2">{{ '@'. $user ->username }}</p>
+                                    <p class="text-gray-600 text-sm">{{ $user->bio ?? 'No bio available' }}</p>
                                 </div>
 
                                 <!-- Stats -->
-                                <div class="flex justify-around py-4 border-t border-gray-200 text-sm"
-                                    x-data="{ followersCount: 245 }">
+                                <div class="flex justify-around py-4 border-t border-gray-200 text-sm">
                                     <div class="text-center">
-                                        <p class="text-lg font-bold text-gray-900">2</p>
+                                        <p class="text-lg font-bold text-gray-900">{{ $posts->total() }}</p>
                                         <p class="text-gray-500">Posts</p>
                                     </div>
                                     <div class="text-center">
-                                        <p class="text-lg font-bold text-gray-900" x-text="followersCount"></p>
+                                        <p class="text-lg font-bold text-gray-900">{{ $followersCount }}</p>
                                         <p class="text-gray-500">Followers</p>
                                     </div>
                                     <div class="text-center">
-                                        <p class="text-lg font-bold text-gray-900">89</p>
+                                        <p class="text-lg font-bold text-gray-900">{{ $followingCount }}</p>
                                         <p class="text-gray-500">Following</p>
                                     </div>
                                 </div>
 
                                 <!-- Follow/Unfollow Button -->
-                                <div x-data="{ following: false, userName: 'John Doe' }">
-                                    <button
-                                        @click=" following = !following; alert(following ? 'Followed ' + userName + '!' : 'Unfollowed ' + userName + '!')"
-                                        class="w-full block text-center mt-5 rounded-lg px-6 py-2 font-semibold text-white transition-colors duration-200"
-                                        :class="following ? 'bg-red-600 hover:bg-red-700' : 'bg-indigo-600 hover:bg-indigo-700'"
-                                        x-text="following ? 'Unfollow' : 'Follow'">
-                                    </button>
-                                </div>
-
+                                @if ($user->id != session('user_id'))
+                                    <a href="/follow/{{ $user->username }}"
+                                        class="w-full block text-center mt-5 rounded-lg px-6 py-2 font-semibold text-white transition-colors duration-200 {{ $isFollowing ? 'bg-red-600 hover:bg-red-700' : 'bg-indigo-600 hover:bg-indigo-700' }}">
+                                        {{ $isFollowing ? 'Unfollow' : 'Follow' }}
+                                    </a>
+                                @endif
 
                                 <!-- Joined Date -->
                                 <div class="mt-6 pt-4 border-t border-gray-200 text-center">
                                     <p class="text-xs text-gray-500">Joined</p>
-                                    <p class="text-sm text-gray-700">Jan 15, 2024</p>
+                                    <p class="text-sm text-gray-700">{{ $user->created_at->format('M d, Y') }}</p>
                                 </div>
                             </div>
                         </div>
@@ -290,101 +284,68 @@
                             <!-- Header -->
                             <div class="mb-8 mt-6">
                                 <h3 class="text-2xl font-bold text-gray-900">Articles</h3>
-                                <p class="text-gray-500">2 published articles</p>
+                                <p class="text-gray-500">{{ $posts->total() }} published
+                                    {{ $posts->total() == 1 ? 'article' : 'articles' }}</p>
                             </div>
 
-                            <!-- Post 1 -->
-                            <div class="mb-8">
-                                <article class="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
-                                    <div class="flex gap-6">
-                                        <div class="flex-1">
-                                            <div class="flex items-center gap-3 mb-3">
-                                                <div
-                                                    class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                                    J
+                            <!-- Posts -->
+                            @forelse($posts as $post)
+                                <div class="mb-8">
+                                    <article
+                                        class="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+                                        <div class="flex gap-6">
+                                            <div class="flex-1">
+                                                <div class="flex items-center gap-3 mb-3">
+                                                    <div
+                                                        class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
+                                                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                                                    </div>
+                                                    <div>
+                                                        <a href="/@{{ $user - > username }}"
+                                                            class="font-semibold hover:underline text-sm">{{ $user->name }}</a>
+                                                    </div>
                                                 </div>
-                                                <div>
-                                                    <a href="/@john_doe"
-                                                        class="font-semibold hover:underline text-sm">John
-                                                        Doe</a>
+
+                                                <a href="/@{{ $user - > username }}/{{ $post->slug }}"
+                                                    class="block group">
+                                                    <h2 class="text-xl font-bold mb-2 group-hover:underline">
+                                                        {{ $post->title }}
+                                                    </h2>
+                                                    <p class="text-gray-600 mb-3 line-clamp-2">
+                                                        {{ Str::limit($post->content, 150) }}
+                                                    </p>
+                                                </a>
+
+                                                <div class="flex items-center gap-4 text-sm text-gray-500">
+                                                    <time>{{ $post->created_at->format('M d, Y') }}</time>
+                                                    <span
+                                                        class="px-3 py-1 bg-gray-100 rounded-full text-xs">{{ $post->genre }}</span>
+                                                    <span>{{ $post->claps->count() }} claps</span>
+                                                    <span>{{ $post->comments->count() }} comments</span>
                                                 </div>
                                             </div>
 
-                                            <a href="/@john_doe/getting-started-with-laravel-11" class="block group">
-                                                <h2 class="text-xl font-bold mb-2 group-hover:underline">Getting
-                                                    Started with
-                                                    Laravel 11
-                                                </h2>
-                                                <p class="text-gray-600 mb-3 line-clamp-2">
-                                                    Learn the basics of Laravel 11 and how to build modern web
-                                                    applications with
-                                                    the
-                                                    latest features. Laravel 11 brings new features and improvements
-                                                    that make
-                                                    development faster and more enjoyable.
-                                                </p>
+                                            <a href="/@{{ $user - > username }}/{{ $post->slug }}"
+                                                class="flex-shrink-0">
+                                                <img src="{{ asset('storage/' . $post->image) }}"
+                                                    alt="{{ $post->title }}"
+                                                    class="w-32 h-32 object-cover rounded-lg">
                                             </a>
-
-                                            <div class="flex items-center gap-4 text-sm text-gray-500">
-                                                <time>Nov 01, 2025</time>
-                                                <span
-                                                    class="px-3 py-1 bg-gray-100 rounded-full text-xs">Technology</span>
-                                            </div>
                                         </div>
+                                    </article>
+                                </div>
+                            @empty
+                                <div class="bg-white rounded-lg shadow-sm p-8 text-center">
+                                    <p class="text-gray-500">No posts yet.</p>
+                                </div>
+                            @endforelse
 
-                                        <a href="/@john_doe/getting-started-with-laravel-11" class="flex-shrink-0">
-                                            <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                                alt="Getting Started with Laravel 11"
-                                                class="w-32 h-32 object-cover rounded-lg">
-                                        </a>
-                                    </div>
-                                </article>
-                            </div>
-
-                            <!-- Post 2 -->
-                            <div class="mb-8">
-                                <article class="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
-                                    <div class="flex gap-6">
-                                        <div class="flex-1">
-                                            <div class="flex items-center gap-3 mb-3">
-                                                <div
-                                                    class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                                    J
-                                                </div>
-                                                <div>
-                                                    <a href="/@john_doe"
-                                                        class="font-semibold hover:underline text-sm">John
-                                                        Doe</a>
-                                                </div>
-                                            </div>
-
-                                            <a href="/@john_doe/world-cup-2026-what-to-expect" class="block group">
-                                                <h2 class="text-xl font-bold mb-2 group-hover:underline">World Cup
-                                                    2026: What to
-                                                    Expect</h2>
-                                                <p class="text-gray-600 mb-3 line-clamp-2">
-                                                    A preview of the upcoming World Cup with predictions and key players
-                                                    to
-                                                    watch. The
-                                                    tournament promises to be one of the most exciting in recent
-                                                    history.
-                                                </p>
-                                            </a>
-
-                                            <div class="flex items-center gap-4 text-sm text-gray-500">
-                                                <time>Nov 04, 2025</time>
-                                                <span class="px-3 py-1 bg-gray-100 rounded-full text-xs">Sports</span>
-                                            </div>
-                                        </div>
-
-                                        <a href="/@john_doe/world-cup-2026-what-to-expect" class="flex-shrink-0">
-                                            <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                                alt="World Cup 2026: What to Expect"
-                                                class="w-32 h-32 object-cover rounded-lg">
-                                        </a>
-                                    </div>
-                                </article>
-                            </div>
+                            <!-- Pagination -->
+                            @if ($posts->hasPages())
+                                <div class="mt-6">
+                                    {{ $posts->links() }}
+                                </div>
+                            @endif
                         </div>
 
                     </div>

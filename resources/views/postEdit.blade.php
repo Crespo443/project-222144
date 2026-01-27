@@ -227,69 +227,96 @@
             <div class="py-4">
                 <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
                     <h1 class="text-3xl mb-4">
-                        Update Post: <strong class="font-bold">Getting Started with Laravel 11</strong>
+                        Update Post: <strong class="font-bold">{{ $post->title }}</strong>
                     </h1>
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-8">
-                        <form action="/post/1" enctype="multipart/form-data" method="post">
+                        @if ($errors->any())
+                            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                                <ul>
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        <form action="/post/{{ $post->id }}" enctype="multipart/form-data" method="post">
                             @csrf
+                            @method('POST')
                             <div class="mb-8">
-                                <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                    alt="Getting Started with Laravel 11" class="w-full rounded-lg">
+                                <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}"
+                                    class="w-full rounded-lg">
                             </div>
 
                             <!-- Image -->
                             <div>
-                                <label for="image" class="block font-medium text-sm text-gray-700">Image</label>
+                                <label for="image" class="block font-medium text-sm text-gray-700">
+                                    Image
+                                </label>
                                 <input id="image"
                                     class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                    type="file" name="image" />
+                                    type="file" name="image" accept="image/*" />
+                                <p class="mt-1 text-sm text-gray-500">Leave empty to keep current image. Max 2MB.
+                                    Formats: JPG, PNG, GIF, WEBP</p>
                             </div>
 
                             <!-- Title -->
                             <div class="mt-4">
-                                <label for="title" class="block font-medium text-sm text-gray-700">Title</label>
+                                <label for="title" class="block font-medium text-sm text-gray-700">
+                                    Title <span class="text-red-500">*</span>
+                                </label>
                                 <input id="title"
                                     class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                    type="text" name="title" value="Getting Started with Laravel 11" />
+                                    type="text" name="title" value="{{ old('title', $post->title) }}"
+                                    required />
                             </div>
 
-                            <!-- Category -->
+                            <!-- Genre -->
                             <div class="mt-4">
-                                <label for="category_id"
-                                    class="block font-medium text-sm text-gray-700">Category</label>
-                                <select id="category_id" name="category_id"
-                                    class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full">
-                                    <option value="">Select a Category</option>
-                                    <option value="1" selected>Technology</option>
-                                    <option value="2">Health</option>
-                                    <option value="3">Science</option>
-                                    <option value="4">Sports</option>
-                                    <option value="5">Politics</option>
-                                    <option value="6">Entertainment</option>
+                                <label for="genre" class="block font-medium text-sm text-gray-700">
+                                    Genre <span class="text-red-500">*</span>
+                                </label>
+                                <select id="genre" name="genre"
+                                    class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full"
+                                    required>
+                                    <option value="">Select a Genre</option>
+                                    <option value="Technology"
+                                        {{ old('genre', $post->genre) == 'Technology' ? 'selected' : '' }}>Technology
+                                    </option>
+                                    <option value="Education"
+                                        {{ old('genre', $post->genre) == 'Education' ? 'selected' : '' }}>Education
+                                    </option>
+                                    <option value="Lifestyle"
+                                        {{ old('genre', $post->genre) == 'Lifestyle' ? 'selected' : '' }}>Lifestyle
+                                    </option>
+                                    <option value="Business"
+                                        {{ old('genre', $post->genre) == 'Business' ? 'selected' : '' }}>Business
+                                    </option>
+                                    <option value="Health"
+                                        {{ old('genre', $post->genre) == 'Health' ? 'selected' : '' }}>Health</option>
                                 </select>
                             </div>
 
                             <!-- Content -->
                             <div class="mt-4">
-                                <label for="content" class="block font-medium text-sm text-gray-700">Content</label>
+                                <label for="content" class="block font-medium text-sm text-gray-700">
+                                    Content <span class="text-red-500">*</span>
+                                </label>
                                 <textarea id="content"
                                     class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                    name="content" rows="10">Learn the basics of Laravel 11 and how to build modern web applications with the latest features. Laravel 11 brings new features and improvements that make development faster and more enjoyable. This comprehensive guide will walk you through everything you need to know to get started with Laravel 11.</textarea>
+                                    name="content" rows="10" required>{{ old('content', $post->content) }}</textarea>
                             </div>
 
-                            <!-- Published At -->
-                            <div class="mt-4">
-                                <label for="published_at" class="block font-medium text-sm text-gray-700">Published
-                                    At</label>
-                                <input id="published_at"
-                                    class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                    type="datetime-local" name="published_at" value="2025-11-01T10:00" />
+                            <div class="flex gap-3 mt-6">
+                                <button type="submit"
+                                    class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                                    Update Post
+                                </button>
+                                <a href="/{{ '@' . $post->user->username }}/{{ $post->slug }}"
+                                    class="inline-flex items-center px-4 py-2 bg-gray-300 border border-transparent rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-400 focus:bg-gray-400 active:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                                    Cancel
+                                </a>
                             </div>
-
-                            <button type="" onclick="alert('Edit Successfully')"
-                                class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 mt-4">
-                                Submit
-                            </button>
                         </form>
                     </div>
                 </div>

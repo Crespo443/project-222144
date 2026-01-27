@@ -83,7 +83,7 @@
                                 <div @click="open = ! open">
                                     <button
                                         class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                                        <div>John Doe</div>
+                                        <div>{{ session('user_name') }}</div>
 
                                         <div class="ms-1">
                                             <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg"
@@ -123,7 +123,7 @@
                                             Profile
                                         </a>
 
-                                        <a href="/my-posts"
+                                        <a href="/index?my_posts=1"
                                             class="block w-full px-4 py-2 text-start text-sm leading-5 text-gray-700 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 transition duration-150 ease-in-out">
                                             My Posts
                                         </a>
@@ -184,8 +184,8 @@
                 <!-- Responsive Settings Options -->
                 <div class="pt-4 pb-1 border-t border-gray-200">
                     <div class="px-4">
-                        <div class="font-medium text-base text-gray-800">John Doe</div>
-                        <div class="font-medium text-sm text-gray-500">john@example.com</div>
+                        <div class="font-medium text-base text-gray-800">{{ session('user_name') }}</div>
+                        <div class="font-medium text-sm text-gray-500">{{ session('user_email') }}</div>
                     </div>
 
                     <div class="mt-3 space-y-1">
@@ -204,7 +204,7 @@
                             Profile
                         </a>
 
-                        <a href="/my-posts"
+                        <a href="/index?my_posts=1"
                             class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:border-gray-300 focus:outline-none focus:text-gray-800 focus:bg-gray-50 focus:border-gray-300 transition duration-150 ease-in-out">
                             My Posts
                         </a>
@@ -227,279 +227,124 @@
         <main>
             <div class="py-4">
                 <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+                    @if (session('success'))
+                        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div class="p-4 text-gray-900">
                             <div class="flex flex-wrap gap-2">
                                 <a href="/index"
-                                    class="px-4 py-2 rounded-full text-sm font-medium bg-indigo-600 text-white">
+                                    class="px-4 py-2 rounded-full text-sm font-medium {{ !request('genre') ? 'bg-indigo-600 text-white' : 'hover:bg-gray-100 text-gray-700' }}">
                                     All
                                 </a>
-                                <a href="/index?category=technology"
-                                    class="px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 text-gray-700">
+                                <a href="/index?genre=Technology"
+                                    class="px-4 py-2 rounded-full text-sm font-medium {{ request('genre') == 'Technology' ? 'bg-indigo-600 text-white' : 'hover:bg-gray-100 text-gray-700' }}">
                                     Technology
                                 </a>
-                                <a href="/index?category=health"
-                                    class="px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 text-gray-700">
+                                <a href="/index?genre=Education"
+                                    class="px-4 py-2 rounded-full text-sm font-medium {{ request('genre') == 'Education' ? 'bg-indigo-600 text-white' : 'hover:bg-gray-100 text-gray-700' }}">
+                                    Education
+                                </a>
+                                <a href="/index?genre=Lifestyle"
+                                    class="px-4 py-2 rounded-full text-sm font-medium {{ request('genre') == 'Lifestyle' ? 'bg-indigo-600 text-white' : 'hover:bg-gray-100 text-gray-700' }}">
+                                    Lifestyle
+                                </a>
+                                <a href="/index?genre=Business"
+                                    class="px-4 py-2 rounded-full text-sm font-medium {{ request('genre') == 'Business' ? 'bg-indigo-600 text-white' : 'hover:bg-gray-100 text-gray-700' }}">
+                                    Business
+                                </a>
+                                <a href="/index?genre=Health"
+                                    class="px-4 py-2 rounded-full text-sm font-medium {{ request('genre') == 'Health' ? 'bg-indigo-600 text-white' : 'hover:bg-gray-100 text-gray-700' }}">
                                     Health
-                                </a>
-                                <a href="/index?category=science"
-                                    class="px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 text-gray-700">
-                                    Science
-                                </a>
-                                <a href="/index?category=sports"
-                                    class="px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 text-gray-700">
-                                    Sports
-                                </a>
-                                <a href="/index?category=politics"
-                                    class="px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 text-gray-700">
-                                    Politics
-                                </a>
-                                <a href="/index?category=entertainment"
-                                    class="px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 text-gray-700">
-                                    Entertainment
                                 </a>
                             </div>
                         </div>
                     </div>
 
                     <div class="mt-8 text-gray-900">
-                        <!-- Post 1 -->
-                        <article class="bg-white rounded-lg shadow-sm p-6 mb-6 hover:shadow-md transition-shadow">
-                            <div class="flex gap-6">
-                                <div class="flex-1">
-                                    <div class="flex items-center gap-3 mb-3">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                            J
+                        @forelse($posts as $post)
+                            <!-- Post {{ $loop->iteration }} -->
+                            <article class="bg-white rounded-lg shadow-sm p-6 mb-6 hover:shadow-md transition-shadow">
+                                <div class="flex gap-6">
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-3 mb-3">
+                                            <div
+                                                class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
+                                                {{ strtoupper(substr($post->user->name, 0, 1)) }}
+                                            </div>
+                                            <div>
+                                                <a href="/{{ '@' . $post->user->username }}"
+                                                    class="font-semibold hover:underline text-sm">{{ $post->user->name }}</a>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <a href="/@john_doe" class="font-semibold hover:underline text-sm">John
-                                                Doe</a>
+
+                                        <a href="/{{ '@' . $post->user->username }}/{{ $post->slug }}"
+                                            class="block group">
+                                            <h2 class="text-xl font-bold mb-2 group-hover:underline">
+                                                {{ $post->title }}</h2>
+                                            <p class="text-gray-600 mb-3 line-clamp-2">
+                                                {{ Str::limit($post->content, 150) }}
+                                            </p>
+                                        </a>
+
+                                        <div class="flex items-center gap-4 text-sm text-gray-500">
+                                            <time>{{ $post->created_at->format('M d, Y') }}</time>
+                                            <span
+                                                class="px-3 py-1 bg-gray-100 rounded-full text-xs">{{ $post->genre }}</span>
+                                            <span class="flex items-center gap-1">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                                                </svg>
+                                                {{ $post->comments->count() }}
+                                            </span>
+                                            <span class="flex items-center gap-1">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
+                                                </svg>
+                                                {{ $post->claps->count() }}
+                                            </span>
                                         </div>
                                     </div>
 
-                                    <a href="/@john_doe/mypost/getting-started-with-laravel-11" class="block group">
-                                        <h2 class="text-xl font-bold mb-2 group-hover:underline">Getting Started with
-                                            Laravel 11
-                                        </h2>
-                                        <p class="text-gray-600 mb-3 line-clamp-2">
-                                            Learn the basics of Laravel 11 and how to build modern web applications with
-                                            the
-                                            latest features. Laravel 11 brings new features and improvements that make
-                                            development faster and more enjoyable.
-                                        </p>
+                                    <a href="/@{{ $post - > user - > username }}/{{ $post->slug }}" class="flex-shrink-0">
+                                        <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}"
+                                            class="w-32 h-32 object-cover rounded-lg">
                                     </a>
-
-                                    <div class="flex items-center gap-4 text-sm text-gray-500">
-                                        <time>Nov 01, 2025</time>
-                                        <span class="px-3 py-1 bg-gray-100 rounded-full text-xs">Technology</span>
-                                    </div>
                                 </div>
-
-                                <a href="/@john_doe/mypost/getting-started-with-laravel-11" class="flex-shrink-0">
-                                    <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                        alt="Getting Started with Laravel 11"
-                                        class="w-32 h-32 object-cover rounded-lg">
-                                </a>
+                            </article>
+                        @empty
+                            <div class="bg-white rounded-lg shadow-sm p-12 text-center">
+                                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                <h3 class="mt-2 text-sm font-medium text-gray-900">No posts found</h3>
+                                <p class="mt-1 text-sm text-gray-500">
+                                    @if (request('search'))
+                                        No posts match your search "{{ request('search') }}"
+                                    @elseif(request('genre'))
+                                        No posts found in {{ request('genre') }} genre
+                                    @else
+                                        Start by creating a new post
+                                    @endif
+                                </p>
                             </div>
-                        </article>
+                        @endforelse
 
-                        <!-- Post 2 -->
-                        <article class="bg-white rounded-lg shadow-sm p-6 mb-6 hover:shadow-md transition-shadow">
-                            <div class="flex gap-6">
-                                <div class="flex-1">
-                                    <div class="flex items-center gap-3 mb-3">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                            J
-                                        </div>
-                                        <div>
-                                            <a href="/@jane_smith" class="font-semibold hover:underline text-sm">Jane
-                                                Smith</a>
-                                        </div>
-                                    </div>
-
-                                    <a href="/@jane_smith/10-tips-for-better-health" class="block group">
-                                        <h2 class="text-xl font-bold mb-2 group-hover:underline">10 Tips for Better
-                                            Health</h2>
-                                        <p class="text-gray-600 mb-3 line-clamp-2">
-                                            Discover simple yet effective ways to improve your overall health and
-                                            wellness. From
-                                            nutrition to exercise, these tips will help you live a healthier lifestyle.
-                                        </p>
-                                    </a>
-
-                                    <div class="flex items-center gap-4 text-sm text-gray-500">
-                                        <time>Nov 02, 2025</time>
-                                        <span class="px-3 py-1 bg-gray-100 rounded-full text-xs">Health</span>
-                                    </div>
-                                </div>
-
-                                <a href="/@jane_smith/10-tips-for-better-health" class="flex-shrink-0">
-                                    <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                        alt="10 Tips for Better Health" class="w-32 h-32 object-cover rounded-lg">
-                                </a>
-                            </div>
-                        </article>
-
-                        <!-- Post 3 -->
-                        <article class="bg-white rounded-lg shadow-sm p-6 mb-6 hover:shadow-md transition-shadow">
-                            <div class="flex gap-6">
-                                <div class="flex-1">
-                                    <div class="flex items-center gap-3 mb-3">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                            M
-                                        </div>
-                                        <div>
-                                            <a href="/@mike_johnson"
-                                                class="font-semibold hover:underline text-sm">Mike
-                                                Johnson</a>
-                                        </div>
-                                    </div>
-
-                                    <a href="/@mike_johnson/the-future-of-space-exploration" class="block group">
-                                        <h2 class="text-xl font-bold mb-2 group-hover:underline">The Future of Space
-                                            Exploration
-                                        </h2>
-                                        <p class="text-gray-600 mb-3 line-clamp-2">
-                                            Exploring the latest developments in space technology and what they mean for
-                                            humanity. From Mars missions to new telescope discoveries, the future looks
-                                            bright.
-                                        </p>
-                                    </a>
-
-                                    <div class="flex items-center gap-4 text-sm text-gray-500">
-                                        <time>Nov 03, 2025</time>
-                                        <span class="px-3 py-1 bg-gray-100 rounded-full text-xs">Science</span>
-                                    </div>
-                                </div>
-
-                                <a href="/@mike_johnson/the-future-of-space-exploration" class="flex-shrink-0">
-                                    <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                        alt="The Future of Space Exploration"
-                                        class="w-32 h-32 object-cover rounded-lg">
-                                </a>
-                            </div>
-                        </article>
-
-                        <!-- Post 4 -->
-                        <article class="bg-white rounded-lg shadow-sm p-6 mb-6 hover:shadow-md transition-shadow">
-                            <div class="flex gap-6">
-                                <div class="flex-1">
-                                    <div class="flex items-center gap-3 mb-3">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                            J
-                                        </div>
-                                        <div>
-                                            <a href="/@john_doe" class="font-semibold hover:underline text-sm">John
-                                                Doe</a>
-                                        </div>
-                                    </div>
-
-                                    <a href="/@john_doe/world-cup-2026-what-to-expect" class="block group">
-                                        <h2 class="text-xl font-bold mb-2 group-hover:underline">World Cup 2026: What
-                                            to Expect
-                                        </h2>
-                                        <p class="text-gray-600 mb-3 line-clamp-2">
-                                            A preview of the upcoming World Cup with predictions and key players to
-                                            watch. The
-                                            tournament promises to be one of the most exciting in recent history.
-                                        </p>
-                                    </a>
-
-                                    <div class="flex items-center gap-4 text-sm text-gray-500">
-                                        <time>Nov 04, 2025</time>
-                                        <span class="px-3 py-1 bg-gray-100 rounded-full text-xs">Sports</span>
-                                    </div>
-                                </div>
-
-                                <a href="/@john_doe/world-cup-2026-what-to-expect" class="flex-shrink-0">
-                                    <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                        alt="World Cup 2026: What to Expect"
-                                        class="w-32 h-32 object-cover rounded-lg">
-                                </a>
-                            </div>
-                        </article>
-
-                        <!-- Post 5 -->
-                        <article class="bg-white rounded-lg shadow-sm p-6 mb-6 hover:shadow-md transition-shadow">
-                            <div class="flex gap-6">
-                                <div class="flex-1">
-                                    <div class="flex items-center gap-3 mb-3">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                            J
-                                        </div>
-                                        <div>
-                                            <a href="/@jane_smith" class="font-semibold hover:underline text-sm">Jane
-                                                Smith</a>
-                                        </div>
-                                    </div>
-
-                                    <a href="/@jane_smith/understanding-modern-politics" class="block group">
-                                        <h2 class="text-xl font-bold mb-2 group-hover:underline">Understanding Modern
-                                            Politics
-                                        </h2>
-                                        <p class="text-gray-600 mb-3 line-clamp-2">
-                                            An in-depth look at the political landscape and how it affects our daily
-                                            lives.
-                                            Understanding politics is crucial for informed citizenship.
-                                        </p>
-                                    </a>
-
-                                    <div class="flex items-center gap-4 text-sm text-gray-500">
-                                        <time>Nov 05, 2025</time>
-                                        <span class="px-3 py-1 bg-gray-100 rounded-full text-xs">Politics</span>
-                                    </div>
-                                </div>
-
-                                <a href="/@jane_smith/understanding-modern-politics" class="flex-shrink-0">
-                                    <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                        alt="Understanding Modern Politics" class="w-32 h-32 object-cover rounded-lg">
-                                </a>
-                            </div>
-                        </article>
-
-                        <!-- Post 6 -->
-                        <article class="bg-white rounded-lg shadow-sm p-6 mb-6 hover:shadow-md transition-shadow">
-                            <div class="flex gap-6">
-                                <div class="flex-1">
-                                    <div class="flex items-center gap-3 mb-3">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                            M
-                                        </div>
-                                        <div>
-                                            <a href="/@mike_johnson"
-                                                class="font-semibold hover:underline text-sm">Mike
-                                                Johnson</a>
-                                        </div>
-                                    </div>
-
-                                    <a href="/@mike_johnson/top-movies-to-watch-this-year" class="block group">
-                                        <h2 class="text-xl font-bold mb-2 group-hover:underline">Top Movies to Watch
-                                            This Year
-                                        </h2>
-                                        <p class="text-gray-600 mb-3 line-clamp-2">
-                                            Our picks for the best movies of 2025 that you absolutely cannot miss. From
-                                            blockbusters to indie films, there is something for everyone.
-                                        </p>
-                                    </a>
-
-                                    <div class="flex items-center gap-4 text-sm text-gray-500">
-                                        <time>Nov 06, 2025</time>
-                                        <span class="px-3 py-1 bg-gray-100 rounded-full text-xs">Entertainment</span>
-                                    </div>
-                                </div>
-
-                                <a href="/@mike_johnson/top-movies-to-watch-this-year" class="flex-shrink-0">
-                                    <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                        alt="Top Movies to Watch This Year" class="w-32 h-32 object-cover rounded-lg">
-                                </a>
-                            </div>
-                        </article>
+                        <!-- Pagination -->
+                        <div class="bg-white mt-6">
+                            {{ $posts->links() }}
+                        </div>
                     </div>
                 </div>
             </div>

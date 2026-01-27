@@ -235,56 +235,52 @@
 
                             <!-- Image -->
                             <div>
-                                <label for="image" class="block font-medium text-sm text-gray-700">Image</label>
+                                <label for="image" class="block font-medium text-sm text-gray-700">Image <span class="text-red-500">*</span></label>
                                 <input id="image"
                                     class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                    type="file" name="image" autofocus>
+                                    type="file" name="image" required accept="image/*" autofocus
+                                    onchange="previewImage(event)">
+                                <p class="mt-1 text-sm text-gray-500">Required. Max 2MB. Formats: JPG, PNG, GIF, WEBP</p>
+                                
+                                <!-- Image Preview -->
+                                <div id="imagePreviewContainer" class="mt-4 hidden">
+                                    <img id="imagePreview" src="" alt="Image preview" 
+                                        class="max-w-full h-auto rounded-lg shadow-md max-h-96 object-contain">
+                                </div>
                             </div>
 
                             <!-- Title -->
                             <div class="mt-4">
-                                <label for="title" class="block font-medium text-sm text-gray-700">Title</label>
+                                <label for="title" class="block font-medium text-sm text-gray-700">Title <span class="text-red-500">*</span></label>
                                 <input id="title"
                                     class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                    type="text" name="title" autofocus>
+                                    type="text" name="title" required autofocus>
                             </div>
 
                             <!-- Category -->
                             <div class="mt-4">
-                                <label for="category_id"
-                                    class="block font-medium text-sm text-gray-700">Category</label>
-                                <select id="category_id" name="category_id"
+                                <label for="genre" class="block font-medium text-sm text-gray-700">Genre <span class="text-red-500">*</span></label>
+                                <select id="genre" name="genre" required
                                     class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full">
-                                    <option value="">Select a Category</option>
-                                    <option value="1">Technology</option>
-                                    <option value="2">Health</option>
-                                    <option value="3">Science</option>
-                                    <option value="4">Sports</option>
-                                    <option value="5">Politics</option>
-                                    <option value="6">Entertainment</option>
+                                    <option value="">Select a Genre</option>
+                                    <option value="Technology">Technology</option>
+                                    <option value="Education">Education</option>
+                                    <option value="Lifestyle">Lifestyle</option>
+                                    <option value="Business">Business</option>
+                                    <option value="Health">Health</option>
                                 </select>
                             </div>
 
                             <!-- Content -->
                             <div class="mt-4">
-                                <label for="content" class="block font-medium text-sm text-gray-700">Content</label>
+                                <label for="content" class="block font-medium text-sm text-gray-700">Content <span class="text-red-500">*</span></label>
                                 <textarea id="content"
                                     class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                    name="content"></textarea>
-                            </div>
-
-                            <!-- Published At -->
-                            <div class="mt-4">
-                                <label for="published_at" class="block font-medium text-sm text-gray-700">Published
-                                    At</label>
-                                <input id="published_at"
-                                    class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                    type="datetime-local" name="published_at" autofocus>
+                                    name="content" rows="6" required></textarea>
                             </div>
 
                             <button type="submit"
-                                class="mt-4 inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                                onclick="alert('Post Created')">
+                                class="mt-4 inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
                                 Submit
                             </button>
                         </form>
@@ -293,6 +289,28 @@
             </div>
         </main>
     </div>
+
+    <script>
+        function previewImage(event) {
+            const file = event.target.files[0];
+            const previewContainer = document.getElementById('imagePreviewContainer');
+            const preview = document.getElementById('imagePreview');
+            
+            if (file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    previewContainer.classList.remove('hidden');
+                }
+                
+                reader.readAsDataURL(file);
+            } else {
+                preview.src = '';
+                previewContainer.classList.add('hidden');
+            }
+        }
+    </script>
 </body>
 
 </html>
