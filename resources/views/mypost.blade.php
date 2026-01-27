@@ -83,7 +83,7 @@
                                 <div @click="open = ! open">
                                     <button
                                         class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                                        <div>John Doe</div>
+                                        <div>{{ session('user_name') }}</div>
 
                                         <div class="ms-1">
                                             <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg"
@@ -184,8 +184,8 @@
                 <!-- Responsive Settings Options -->
                 <div class="pt-4 pb-1 border-t border-gray-200">
                     <div class="px-4">
-                        <div class="font-medium text-base text-gray-800">John Doe</div>
-                        <div class="font-medium text-sm text-gray-500">john@example.com</div>
+                        <div class="font-medium text-base text-gray-800">{{ session('user_name') }}</div>
+                        <div class="font-medium text-sm text-gray-500">{{ session('user_email') }}</div>
                     </div>
 
                     <div class="mt-3 space-y-1">
@@ -233,10 +233,18 @@
                         <!-- User Info -->
                         <div class="flex gap-4">
                             <div class="flex-shrink-0">
-                                <div
-                                    class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
-                                    J
-                                </div>
+                                @php
+                                    $currentUser = App\Models\data_user_model::find(session('user_id'));
+                                @endphp
+                                @if ($currentUser && $currentUser->avatar)
+                                    <img src="{{ asset('storage/' . $currentUser->avatar) }}"
+                                        alt="{{ session('user_name') }}" class="w-12 h-12 rounded-full object-cover">
+                                @else
+                                    <div
+                                        class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
+                                        {{ strtoupper(substr(session('user_name'), 0, 1)) }}
+                                    </div>
+                                @endif
                             </div>
                             <div>
                                 <div>
@@ -313,10 +321,19 @@
                                 <form method="POST" action="/post/{{ $post->slug }}/comments" class="flex gap-4">
                                     @csrf
                                     <div class="flex-shrink-0">
-                                        <div
-                                            class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
-                                            {{ strtoupper(substr(session('user_name'), 0, 1)) }}
-                                        </div>
+                                        @php
+                                            $currentUser = App\Models\data_user_model::find(session('user_id'));
+                                        @endphp
+                                        @if ($currentUser && $currentUser->avatar)
+                                            <img src="{{ asset('storage/' . $currentUser->avatar) }}"
+                                                alt="{{ session('user_name') }}"
+                                                class="w-12 h-12 rounded-full object-cover">
+                                        @else
+                                            <div
+                                                class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
+                                                {{ strtoupper(substr(session('user_name'), 0, 1)) }}
+                                            </div>
+                                        @endif
                                     </div>
                                     <div class="flex-1">
                                         <textarea name="body" rows="4" placeholder="Add a comment..."
@@ -337,10 +354,16 @@
                                 <div class="py-6 border-t border-gray-100">
                                     <div class="flex gap-4">
                                         <div class="flex-shrink-0">
-                                            <div
-                                                class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                                {{ strtoupper(substr($comment->user->name, 0, 1)) }}
-                                            </div>
+                                            @if ($comment->user->avatar)
+                                                <img src="{{ asset('storage/' . $comment->user->avatar) }}"
+                                                    alt="{{ $comment->user->name }}"
+                                                    class="w-10 h-10 rounded-full object-cover">
+                                            @else
+                                                <div
+                                                    class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
+                                                    {{ strtoupper(substr($comment->user->name, 0, 1)) }}
+                                                </div>
+                                            @endif
                                         </div>
                                         <div class="flex-1">
                                             <div class="flex items-center gap-2 mb-2">

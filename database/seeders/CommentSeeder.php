@@ -16,7 +16,7 @@ class CommentSeeder extends Seeder
      */
     public function run(): void
     {
-        $users = data_user_model::whereIn('email', ['user1@example.com', 'admin@example.com'])->get();
+        $users = data_user_model::whereIn('email', ['user1@blog.com', 'user2@blog.com'])->get();
         $posts = Post::all();
 
         if ($users->isEmpty() || $posts->isEmpty()) {
@@ -30,16 +30,6 @@ class CommentSeeder extends Seeder
             'This is exactly what I was looking for. Well explained!',
             'I have a question about this approach. Does it work with...?',
             'Excellent tutorial! Clear and concise.',
-            'Could you provide more examples? This would be really helpful.',
-            'I tried this and it works perfectly. Thank you!',
-            'This saved me hours of debugging. Much appreciated!',
-            'Very informative post. Looking forward to more content like this.',
-            'I disagree with some points, but overall good explanation.',
-            'This is the best explanation I\'ve found on this topic.',
-            'Would love to see a follow-up article on advanced usage.',
-            'Thanks for taking the time to write this detailed guide.',
-            'I implemented this in my project and it works great!',
-            'Can you explain more about the performance implications?',
         ];
 
         // Add comments to each post

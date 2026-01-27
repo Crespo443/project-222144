@@ -76,7 +76,7 @@
                                 <div @click="open = ! open">
                                     <button
                                         class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                                        <div>John Doe</div>
+                                        <div>{{ session('user_name') }}</div>
 
                                         <div class="ms-1">
                                             <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg"
@@ -177,8 +177,8 @@
                 <!-- Responsive Settings Options -->
                 <div class="pt-4 pb-1 border-t border-gray-200">
                     <div class="px-4">
-                        <div class="font-medium text-base text-gray-800">John Doe</div>
-                        <div class="font-medium text-sm text-gray-500">john@example.com</div>
+                        <div class="font-medium text-base text-gray-800">{{ session('user_name') }}</div>
+                        <div class="font-medium text-sm text-gray-500">{{ session('user_email') }}</div>
                     </div>
 
                     <div class="mt-3 space-y-1">
@@ -224,7 +224,8 @@
                     <div class="mb-6 flex items-center justify-between">
                         <div>
                             <h1 class="text-3xl font-bold text-gray-900">Manage Comments</h1>
-                            <p class="text-gray-600 mt-1">View and moderate all comments</p>
+                            <p class="text-gray-600 mt-1">View and moderate all comments ({{ $comments->total() }}
+                                total)</p>
                         </div>
                         <a href="/admin/dashboard"
                             class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium">
@@ -232,247 +233,76 @@
                         </a>
                     </div>
 
+                    @if (session('success'))
+                        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
                     <!-- Comments List -->
                     <div class="space-y-4">
-                        <!-- Comment 1 -->
-                        <div class="bg-white rounded-lg shadow-sm p-6">
-                            <div class="flex items-start gap-4">
-                                <div
-                                    class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
-                                    J
-                                </div>
+                        @forelse($comments as $comment)
+                            <div class="bg-white rounded-lg shadow-sm p-6">
+                                <div class="flex items-start gap-4">
+                                    @if ($comment->user->avatar)
+                                        <img src="{{ asset('storage/' . $comment->user->avatar) }}"
+                                            alt="{{ $comment->user->name }}"
+                                            class="w-10 h-10 rounded-full object-cover">
+                                    @else
+                                        <div
+                                            class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
+                                            {{ strtoupper(substr($comment->user->name ?? 'U', 0, 1)) }}
+                                        </div>
+                                    @endif
 
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-2 mb-2">
-                                        <a href="/@jane_smith"
-                                            class="font-semibold text-sm text-gray-900 hover:text-indigo-600">
-                                            jane_smith
-                                        </a>
-                                        <span class="text-xs text-gray-500">11 days ago</span>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <a href="/{{ '@' . $comment->user->username }}"
+                                                class="font-semibold text-sm text-gray-900 hover:text-indigo-600">
+                                                {{ $comment->user->username }}
+                                            </a>
+                                            <span
+                                                class="text-xs text-gray-500">{{ $comment->created_at->diffForHumans() }}</span>
+                                        </div>
+
+                                        <div class="text-sm text-gray-800 mb-3">
+                                            {{ $comment->comment }}
+                                        </div>
+
+                                        <div class="flex items-center gap-4 text-sm">
+                                            <a href="/{{ '@' . $comment->post->user->username }}/{{ $comment->post->slug }}"
+                                                class="text-indigo-600 hover:text-indigo-700 font-medium">
+                                                View post: "{{ Str::limit($comment->post->title, 50) }}"
+                                            </a>
+                                        </div>
                                     </div>
 
-                                    <div class="text-sm text-gray-800 mb-3">
-                                        Great article! I learned a lot about Laravel 11. The new features are really
-                                        exciting.
+                                    <div class="flex-shrink-0">
+                                        <form method="POST" action="/admin/comments/{{ $comment->id }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                onclick="return confirm('Are you sure you want to delete this comment?')"
+                                                class="px-3 py-1.5 bg-red-50 text-red-600 text-sm font-medium rounded-lg hover:bg-red-100 cursor-pointer">
+                                                Delete
+                                            </button>
+                                        </form>
                                     </div>
-
-                                    <div class="flex items-center gap-4 text-sm">
-                                        <a href="/@john_doe/getting-started-with-laravel-11"
-                                            class="text-indigo-600 hover:text-indigo-700 font-medium">
-                                            View post: "Getting Started with Laravel 11"
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <div class="flex-shrink-0">
-                                    <button type="button"
-                                        onclick="if(confirm('Are you sure you want to delete this comment?')) { alert('Comment deleted!'); }"
-                                        class="px-3 py-1.5 bg-red-50 text-red-600 text-sm font-medium rounded-lg hover:bg-red-100 cursor-pointer">
-                                        Delete
-                                    </button>
                                 </div>
                             </div>
-                        </div>
-                        <!-- Comment 2 -->
-                        <div class="bg-white rounded-lg shadow-sm p-6">
-                            <div class="flex items-start gap-4">
-                                <div
-                                    class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
-                                    M
-                                </div>
-
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-2 mb-2">
-                                        <a href="/@mike_johnson"
-                                            class="font-semibold text-sm text-gray-900 hover:text-indigo-600">
-                                            mike_johnson
-                                        </a>
-                                        <span class="text-xs text-gray-500">11 days ago</span>
-                                    </div>
-
-                                    <div class="text-sm text-gray-800 mb-3">
-                                        Can you make a tutorial on Laravel 11 advanced features? That would be awesome!
-                                    </div>
-
-                                    <div class="flex items-center gap-4 text-sm">
-                                        <a href="/@john_doe/getting-started-with-laravel-11"
-                                            class="text-indigo-600 hover:text-indigo-700 font-medium">
-                                            View post: "Getting Started with Laravel 11"
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <div class="flex-shrink-0">
-                                    <button type="button"
-                                        onclick="if(confirm('Are you sure you want to delete this comment?')) { alert('Comment deleted!'); }"
-                                        class="px-3 py-1.5 bg-red-50 text-red-600 text-sm font-medium rounded-lg hover:bg-red-100 cursor-pointer">
-                                        Delete
-                                    </button>
-                                </div>
+                        @empty
+                            <div class="bg-white rounded-lg shadow-sm p-8 text-center">
+                                <p class="text-gray-500">No comments found.</p>
                             </div>
-                        </div>
-
-                        <!-- Comment 3 - Reply -->
-                        <div class="bg-white rounded-lg shadow-sm p-6">
-                            <div class="flex items-start gap-4">
-                                <div
-                                    class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
-                                    J
-                                </div>
-
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-2 mb-2">
-                                        <a href="/@john_doe"
-                                            class="font-semibold text-sm text-gray-900 hover:text-indigo-600">
-                                            john_doe
-                                        </a>
-                                        <span class="text-xs text-gray-500">11 days ago</span>
-                                        <span
-                                            class="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded-full">Reply</span>
-                                    </div>
-
-                                    <div class="text-sm text-gray-800 mb-3">
-                                        <span class="text-indigo-600 font-medium">@jane_smith</span>
-                                        Thank you! I'm glad you found it helpful.
-                                    </div>
-
-                                    <div class="flex items-center gap-4 text-sm">
-                                        <a href="/@john_doe/getting-started-with-laravel-11"
-                                            class="text-indigo-600 hover:text-indigo-700 font-medium">
-                                            View post: "Getting Started with Laravel 11"
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <div class="flex-shrink-0">
-                                    <button type="button"
-                                        onclick="if(confirm('Are you sure you want to delete this comment?')) { alert('Comment deleted!'); }"
-                                        class="px-3 py-1.5 bg-red-50 text-red-600 text-sm font-medium rounded-lg hover:bg-red-100 cursor-pointer">
-                                        Delete
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Comment 4 - Reply -->
-                        <div class="bg-white rounded-lg shadow-sm p-6">
-                            <div class="flex items-start gap-4">
-                                <div
-                                    class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
-                                    M
-                                </div>
-
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-2 mb-2">
-                                        <a href="/@mike_johnson"
-                                            class="font-semibold text-sm text-gray-900 hover:text-indigo-600">
-                                            mike_johnson
-                                        </a>
-                                        <span class="text-xs text-gray-500">11 days ago</span>
-                                        <span
-                                            class="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded-full">Reply</span>
-                                    </div>
-
-                                    <div class="text-sm text-gray-800 mb-3">
-                                        <span class="text-indigo-600 font-medium">@jane_smith</span>
-                                        I agree! Laravel keeps getting better with each version.
-                                    </div>
-
-                                    <div class="flex items-center gap-4 text-sm">
-                                        <a href="/@john_doe/getting-started-with-laravel-11"
-                                            class="text-indigo-600 hover:text-indigo-700 font-medium">
-                                            View post: "Getting Started with Laravel 11"
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <div class="flex-shrink-0">
-                                    <button type="button"
-                                        onclick="if(confirm('Are you sure you want to delete this comment?')) { alert('Comment deleted!'); }"
-                                        class="px-3 py-1.5 bg-red-50 text-red-600 text-sm font-medium rounded-lg hover:bg-red-100 cursor-pointer">
-                                        Delete
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Comment 5 - Reply -->
-                        <div class="bg-white rounded-lg shadow-sm p-6">
-                            <div class="flex items-start gap-4">
-                                <div
-                                    class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
-                                    J
-                                </div>
-
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-2 mb-2">
-                                        <a href="/@john_doe"
-                                            class="font-semibold text-sm text-gray-900 hover:text-indigo-600">
-                                            john_doe
-                                        </a>
-                                        <span class="text-xs text-gray-500">11 days ago</span>
-                                        <span
-                                            class="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded-full">Reply</span>
-                                    </div>
-
-                                    <div class="text-sm text-gray-800 mb-3">
-                                        <span class="text-indigo-600 font-medium">@mike_johnson</span>
-                                        Sure! I'll work on that next. Stay tuned!
-                                    </div>
-
-                                    <div class="flex items-center gap-4 text-sm">
-                                        <a href="/@john_doe/getting-started-with-laravel-11"
-                                            class="text-indigo-600 hover:text-indigo-700 font-medium">
-                                            View post: "Getting Started with Laravel 11"
-                                        </a>
-                                    </div>
-                                </div>
-                                <div class="flex-shrink-0">
-                                    <button type="button"
-                                        onclick="if(confirm('Are you sure you want to delete this comment?')) { alert('Comment deleted!'); }"
-                                        class="px-3 py-1.5 bg-red-50 text-red-600 text-sm font-medium rounded-lg hover:bg-red-100 cursor-pointer">
-                                        Delete
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Comment 6 -->
-                        <div class="bg-white rounded-lg shadow-sm p-6">
-                            <div class="flex items-start gap-4">
-                                <div
-                                    class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
-                                    J
-                                </div>
-
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-2 mb-2">
-                                        <a href="/@jane_smith"
-                                            class="font-semibold text-sm text-gray-900 hover:text-indigo-600">
-                                            jane_smith
-                                        </a>
-                                        <span class="text-xs text-gray-500">11 days ago</span>
-                                    </div>
-
-                                    <div class="text-sm text-gray-800 mb-3">
-                                        The installation process is so much simpler now compared to older versions.
-                                    </div>
-
-                                    <div class="flex items-center gap-4 text-sm">
-                                        <a href="/@john_doe/getting-started-with-laravel-11"
-                                            class="text-indigo-600 hover:text-indigo-700 font-medium">
-                                            View post: "Getting Started with Laravel 11"
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <div class="flex-shrink-0">
-                                    <button type="button"
-                                        onclick="if(confirm('Are you sure you want to delete this comment?')) { alert('Comment deleted!'); }"
-                                        class="px-3 py-1.5 bg-red-50 text-red-600 text-sm font-medium rounded-lg hover:bg-red-100 cursor-pointer">
-                                        Delete
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+                        @endforelse
                     </div>
+
+                    <!-- Pagination -->
+                    @if ($comments->hasPages())
+                        <div class="mt-6">
+                            {{ $comments->links() }}
+                        </div>
+                    @endif
         </main>
     </div>
 </body>

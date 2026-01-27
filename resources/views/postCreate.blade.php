@@ -83,7 +83,7 @@
                                 <div @click="open = ! open">
                                     <button
                                         class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                                        <div>John Doe</div>
+                                        <div>{{ session('user_name') }}</div>
 
                                         <div class="ms-1">
                                             <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg"
@@ -184,8 +184,8 @@
                 <!-- Responsive Settings Options -->
                 <div class="pt-4 pb-1 border-t border-gray-200">
                     <div class="px-4">
-                        <div class="font-medium text-base text-gray-800">John Doe</div>
-                        <div class="font-medium text-sm text-gray-500">john@example.com</div>
+                        <div class="font-medium text-base text-gray-800">{{ session('user_name') }}</div>
+                        <div class="font-medium text-sm text-gray-500">{{ session('user_email') }}</div>
                     </div>
 
                     <div class="mt-3 space-y-1">
@@ -235,23 +235,26 @@
 
                             <!-- Image -->
                             <div>
-                                <label for="image" class="block font-medium text-sm text-gray-700">Image <span class="text-red-500">*</span></label>
+                                <label for="image" class="block font-medium text-sm text-gray-700">Image <span
+                                        class="text-red-500">*</span></label>
                                 <input id="image"
                                     class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                     type="file" name="image" required accept="image/*" autofocus
                                     onchange="previewImage(event)">
-                                <p class="mt-1 text-sm text-gray-500">Required. Max 2MB. Formats: JPG, PNG, GIF, WEBP</p>
-                                
+                                <p class="mt-1 text-sm text-gray-500">Required. Max 2MB. Formats: JPG, PNG, GIF, WEBP
+                                </p>
+
                                 <!-- Image Preview -->
                                 <div id="imagePreviewContainer" class="mt-4 hidden">
-                                    <img id="imagePreview" src="" alt="Image preview" 
+                                    <img id="imagePreview" src="" alt="Image preview"
                                         class="max-w-full h-auto rounded-lg shadow-md max-h-96 object-contain">
                                 </div>
                             </div>
 
                             <!-- Title -->
                             <div class="mt-4">
-                                <label for="title" class="block font-medium text-sm text-gray-700">Title <span class="text-red-500">*</span></label>
+                                <label for="title" class="block font-medium text-sm text-gray-700">Title <span
+                                        class="text-red-500">*</span></label>
                                 <input id="title"
                                     class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                     type="text" name="title" required autofocus>
@@ -259,7 +262,8 @@
 
                             <!-- Category -->
                             <div class="mt-4">
-                                <label for="genre" class="block font-medium text-sm text-gray-700">Genre <span class="text-red-500">*</span></label>
+                                <label for="genre" class="block font-medium text-sm text-gray-700">Genre <span
+                                        class="text-red-500">*</span></label>
                                 <select id="genre" name="genre" required
                                     class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full">
                                     <option value="">Select a Genre</option>
@@ -273,7 +277,8 @@
 
                             <!-- Content -->
                             <div class="mt-4">
-                                <label for="content" class="block font-medium text-sm text-gray-700">Content <span class="text-red-500">*</span></label>
+                                <label for="content" class="block font-medium text-sm text-gray-700">Content <span
+                                        class="text-red-500">*</span></label>
                                 <textarea id="content"
                                     class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                     name="content" rows="6" required></textarea>
@@ -295,15 +300,15 @@
             const file = event.target.files[0];
             const previewContainer = document.getElementById('imagePreviewContainer');
             const preview = document.getElementById('imagePreview');
-            
+
             if (file) {
                 const reader = new FileReader();
-                
+
                 reader.onload = function(e) {
                     preview.src = e.target.result;
                     previewContainer.classList.remove('hidden');
                 }
-                
+
                 reader.readAsDataURL(file);
             } else {
                 preview.src = '';

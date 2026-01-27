@@ -14,7 +14,7 @@ class FollowSeeder extends Seeder
      */
     public function run(): void
     {
-        $users = data_user_model::whereIn('email', ['user1@example.com', 'admin@example.com'])->get();
+        $users = data_user_model::whereIn('email', ['user1@blog.com', 'user2@blog.com'])->get();
 
         if ($users->count() < 2) {
             $this->command->warn('Need at least 2 users. Please run migrations first.');
@@ -22,19 +22,19 @@ class FollowSeeder extends Seeder
         }
 
         // Make user1 follow admin
-        $user1 = $users->where('email', 'user1@example.com')->first();
-        $admin = $users->where('email', 'admin@example.com')->first();
+        $user1 = $users->where('email', 'user1@blog.com')->first();
+        $user2 = $users->where('email', 'user2@blog.com')->first();
 
-        if ($user1 && $admin) {
+        if ($user1 && $user2) {
             Follow::create([
                 'follower_id' => $user1->id,
-                'following_id' => $admin->id,
+                'following_id' => $user2->id,
                 'created_at' => now()->subDays(rand(5, 15)),
             ]);
 
             // Make admin follow user1 back
             Follow::create([
-                'follower_id' => $admin->id,
+                'follower_id' => $user2->id,
                 'following_id' => $user1->id,
                 'created_at' => now()->subDays(rand(3, 10)),
             ]);

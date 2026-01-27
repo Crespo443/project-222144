@@ -27,6 +27,7 @@ Route::middleware(['cekRole:user'])->group(function () {
     Route::post('/password', [ProfileController::class, 'processUpdatePassword']);
     Route::get('/profile', [ProfileController::class, 'showEditProfilePage']);
     Route::post('/profile', [ProfileController::class, 'processUpdateProfile']);
+    Route::delete('/profile', [ProfileController::class, 'processDeleteAccount']);
 
     Route::get('/clap/{post}', [MenuController::class, 'processClap']);
     Route::post('/post/{slug}/comments', [MenuController::class, 'processComment']);

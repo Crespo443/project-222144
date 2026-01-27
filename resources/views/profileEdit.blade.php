@@ -83,7 +83,7 @@
                                 <div @click="open = ! open">
                                     <button
                                         class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                                        <div>John Doe</div>
+                                        <div>{{ session('user_name') }}</div>
 
                                         <div class="ms-1">
                                             <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg"
@@ -104,19 +104,7 @@
                                     x-transition:leave-end="opacity-0 scale-95"
                                     class="absolute z-50 mt-2 w-48 rounded-md shadow-lg ltr:origin-top-right rtl:origin-top-left end-0"
                                     style="display: none;" @click="open = false">
-                                    {{-- <div class="rounded-md ring-1 ring-black ring-opacity-5 py-1 bg-white">
-                                        <a href="/admin/dashboard"
-                                            class="block w-full px-4 py-2 text-start text-sm leading-5 text-gray-700 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 transition duration-150 ease-in-out">
-                                            <span class="flex items-center gap-2">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                                </svg>
-                                                Admin Dashboard
-                                            </span>
-                                        </a> --}}
+
                                     <div class="border-t border-gray-100"></div>
                                     <a href="/profile"
                                         class="block w-full px-4 py-2 text-start text-sm leading-5 text-gray-700 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 transition duration-150 ease-in-out">
@@ -260,19 +248,31 @@
                                 enctype="multipart/form-data">
                                 @csrf
 
+                                <!-- Current Avatar -->
                                 <div>
-                                    <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                        alt="John Doe" class="rounded-full h-20 w-20 object-cover">
+                                    @if ($user->avatar)
+                                        <img src="{{ asset('storage/' . $user->avatar) }}" alt="{{ $user->name }}"
+                                            class="rounded-full h-24 w-24 object-cover border-2 border-gray-200">
+                                    @else
+                                        <div
+                                            class="w-24 h-24 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-2xl border-2 border-gray-200">
+                                            {{ strtoupper(substr($user->name, 0, 1)) }}
+                                        </div>
+                                    @endif
                                 </div>
 
-
-                                <!-- Image -->
+                                <!-- Avatar Upload -->
                                 <div>
-                                    <label for="image"
-                                        class="block font-medium text-sm text-gray-700">Avatar</label>
-                                    <input id="image"
+                                    <label for="avatar" class="block font-medium text-sm text-gray-700">Change
+                                        Avatar</label>
+                                    <input id="avatar"
                                         class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                        type="file" name="image" />
+                                        type="file" name="avatar" accept="image/*" />
+                                    <p class="mt-1 text-sm text-gray-500">Accepted formats: JPG, PNG, GIF, WebP (Max:
+                                        2MB)</p>
+                                    @error('avatar')
+                                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <div>
@@ -343,7 +343,11 @@
                                 </p>
                             </header>
 
-                          
+                            @if (session('success') && !session('profile_updated'))
+                                <div class="mt-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
+                                    {{ session('success') }}
+                                </div>
+                            @endif
 
                             <form method="post" action="/password" class="mt-6 space-y-6">
                                 @csrf
@@ -411,11 +415,15 @@
                                 </p>
                             </header>
 
-                            <button type="button"
-                                onclick="if(confirm('Are you sure you want to delete your account? This action cannot be undone.')) { alert('Account Deleted Successfully'); }"
-                                class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                Delete Account
-                            </button>
+                            <form method="POST" action="/profile"
+                                onsubmit="return confirm('Are you sure you want to delete your account? This action cannot be undone and will delete all your posts, comments, and claps.')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                    class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                                    Delete Account
+                                </button>
+                            </form>
                         </section>
                     </div>
                 </div>

@@ -83,7 +83,7 @@
                                 <div @click="open = ! open">
                                     <button
                                         class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                                        <div>John Doe</div>
+                                        <div>{{ session('user_name') }}</div>
 
                                         <div class="ms-1">
                                             <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg"
@@ -184,8 +184,8 @@
                 <!-- Responsive Settings Options -->
                 <div class="pt-4 pb-1 border-t border-gray-200">
                     <div class="px-4">
-                        <div class="font-medium text-base text-gray-800">John Doe</div>
-                        <div class="font-medium text-sm text-gray-500">john@example.com</div>
+                        <div class="font-medium text-base text-gray-800">{{ session('user_name') }}</div>
+                        <div class="font-medium text-sm text-gray-500">{{ session('user_email') }}</div>
                     </div>
 
                     <div class="mt-3 space-y-1">
@@ -234,16 +234,21 @@
                             <div class="bg-white rounded-xl shadow-md p-6 sticky top-8">
                                 <!-- Avatar -->
                                 <div class="flex justify-center mb-4">
-                                    <div
-                                        class="w-24 h-24 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-3xl">
-                                        {{ strtoupper(substr($user->name, 0, 1)) }}
-                                    </div>
+                                    @if ($user->avatar)
+                                        <img src="{{ asset('storage/' . $user->avatar) }}" alt="{{ $user->name }}"
+                                            class="w-24 h-24 rounded-full object-cover border-2 border-gray-200">
+                                    @else
+                                        <div
+                                            class="w-24 h-24 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-3xl">
+                                            {{ strtoupper(substr($user->name, 0, 1)) }}
+                                        </div>
+                                    @endif
                                 </div>
 
                                 <!-- User Info -->
                                 <div class="text-center mb-4">
                                     <h2 class="text-xl font-semibold text-gray-900">{{ $user->name }}</h2>
-                                    <p class="text-gray-500 text-sm mb-2">{{ '@'. $user ->username }}</p>
+                                    <p class="text-gray-500 text-sm mb-2">{{ '@' . $user->username }}</p>
                                     <p class="text-gray-600 text-sm">{{ $user->bio ?? 'No bio available' }}</p>
                                 </div>
 
@@ -264,7 +269,7 @@
                                 </div>
 
                                 <!-- Follow/Unfollow Button -->
-                                @if ($user->id != session('user_id'))
+                                @if ($user->id != session('user_id') || $user->role !== 'admin')
                                     <a href="/follow/{{ $user->username }}"
                                         class="w-full block text-center mt-5 rounded-lg px-6 py-2 font-semibold text-white transition-colors duration-200 {{ $isFollowing ? 'bg-red-600 hover:bg-red-700' : 'bg-indigo-600 hover:bg-indigo-700' }}">
                                         {{ $isFollowing ? 'Unfollow' : 'Follow' }}
@@ -296,10 +301,16 @@
                                         <div class="flex gap-6">
                                             <div class="flex-1">
                                                 <div class="flex items-center gap-3 mb-3">
-                                                    <div
-                                                        class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                                        {{ strtoupper(substr($user->name, 0, 1)) }}
-                                                    </div>
+                                                    @if ($post->user->avatar)
+                                                        <img src="{{ asset('storage/' . $post->user->avatar) }}"
+                                                            alt="{{ $post->user->name }}"
+                                                            class="w-8 h-8 rounded-full object-cover">
+                                                    @else
+                                                        <div
+                                                            class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
+                                                            {{ strtoupper(substr($post->user->name, 0, 1)) }}
+                                                        </div>
+                                                    @endif
                                                     <div>
                                                         <a href="/@{{ $user - > username }}"
                                                             class="font-semibold hover:underline text-sm">{{ $user->name }}</a>

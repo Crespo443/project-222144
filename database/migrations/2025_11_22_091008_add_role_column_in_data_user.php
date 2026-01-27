@@ -18,19 +18,19 @@ return new class extends Migration
 
         DB::table('data_user')->insert([
             [
-                'name' => 'Admin User',
-                'username' => 'admin',
-                'email' => 'admin@example.com',
-                'password' => bcrypt('admin123'),
-                'role' => 'admin',
+                'name' => 'John Doe',
+                'username' => 'johndoe',
+                'email' => 'user1@blog.com',
+                'password' => bcrypt('password'),
+                'role' => 'user',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
-                'name' => 'Regular User',
-                'username' => 'user1',
-                'email' => 'user1@example.com',
-                'password' => bcrypt('user123'),
+                'name' => 'Jane Smith',
+                'username' => 'janesmith',
+                'email' => 'user2@blog.com',
+                'password' => bcrypt('password'),
                 'role' => 'user',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -44,7 +44,7 @@ return new class extends Migration
     public function down(): void
     {
         // Delete the seeded data
-        DB::table('data_user')->whereIn('username', ['admin', 'user1'])->delete();
+        DB::table('data_user')->whereIn('username', ['janesmith', 'johndoe'])->delete();
 
         Schema::table('data_user', function (Blueprint $table) {
             $table->dropColumn('role');

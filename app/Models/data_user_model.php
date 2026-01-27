@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class data_user_model extends Model
 {
     protected $table = 'data_user';
-    protected $fillable = ['name', 'username', 'email', 'password', 'role', 'bio'];
+    protected $fillable = ['name', 'username', 'email', 'password', 'role', 'bio', 'avatar'];
 
     public function posts()
     {
@@ -17,6 +17,11 @@ class data_user_model extends Model
     public function comments()
     {
         return $this->hasMany(Comment::class, 'user_id');
+    }
+
+    public function claps()
+    {
+        return $this->hasMany(Clap::class, 'user_id');
     }
 
     public function followers()

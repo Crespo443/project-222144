@@ -15,13 +15,42 @@ class PostSeeder extends Seeder
      */
     public function run(): void
     {
-        // Get user1 and admin users
-        $users = data_user_model::whereIn('email', ['user1@example.com', 'admin@example.com'])->get();
+        // Create 3 users: admin, user1, user2
+        $admin = data_user_model::firstOrCreate(
+            ['email' => 'admin@blog.com'],
+            [
+                'name' => 'Admin',
+                'username' => 'admin',
+                'password' => bcrypt('password'),
+                'role' => 'admin',
+                'avatar' => 'avatars/admin.jpg',
+            ]
+        );
 
-        if ($users->isEmpty()) {
-            $this->command->warn('No users found. Please run migrations first.');
-            return;
-        }
+        $user1 = data_user_model::firstOrCreate(
+            ['email' => 'user1@blog.com'],
+            [
+                'name' => 'John Doe',
+                'username' => 'johndoe',
+                'password' => bcrypt('password'),
+                'role' => 'user',
+                'avatar' => 'avatars/user1.jpg',
+            ]
+        );
+
+        $user2 = data_user_model::firstOrCreate(
+            ['email' => 'user2@blog.com'],
+            [
+                'name' => 'Jane Smith',
+                'username' => 'janesmith',
+                'password' => bcrypt('password'),
+                'role' => 'user',
+                'avatar' => 'avatars/user2.jpg',
+            ]
+        );
+
+        // Only user1 and user2 will have posts (admin has no posts)
+        $users = [$user1, $user2];
 
         $posts = [
             [
@@ -49,36 +78,12 @@ class PostSeeder extends Seeder
                 'content' => 'Database migrations are version control for your database. They allow your team to define and share the application\'s database schema. In this guide, we\'ll explore how to create migrations, run them, and rollback changes. We\'ll also dive into seeders for populating your database with test data. These tools are essential for any Laravel developer working in a team environment.',
                 'genre' => 'Technology',
             ],
-            [
-                'title' => 'Laravel Authentication Made Easy',
-                'content' => 'Authentication is a critical part of any web application. Laravel provides multiple ways to implement authentication out of the box. We\'ll explore Laravel Breeze, Fortify, and custom authentication solutions. You\'ll learn about password hashing, session management, remember me functionality, and email verification. Security best practices and common pitfalls will also be covered.',
-                'genre' => 'Business',
-            ],
-            [
-                'title' => 'Optimizing Laravel Application Performance',
-                'content' => 'Performance optimization is crucial for user experience and SEO. This article covers caching strategies, database query optimization, eager loading, and reducing N+1 queries. We\'ll also explore Laravel\'s built-in caching mechanisms, queue systems, and performance monitoring tools. Learn how to identify bottlenecks and make your Laravel application blazing fast.',
-                'genre' => 'Technology',
-            ],
-            [
-                'title' => 'Laravel Middleware: Filtering HTTP Requests',
-                'content' => 'Middleware provides a convenient mechanism for filtering HTTP requests entering your application. We\'ll explore how to create custom middleware, register it, and use it in your routes. Common use cases include authentication, CORS handling, logging, and request validation. Middleware is essential for building secure and maintainable applications.',
-                'genre' => 'Education',
-            ],
-            [
-                'title' => 'Working with Laravel Queues and Jobs',
-                'content' => 'Queue systems allow you to defer time-consuming tasks like sending emails or processing files. Laravel\'s queue system is powerful yet simple to use. We\'ll cover creating jobs, dispatching them to queues, handling failures, and monitoring queue workers. You\'ll learn how to improve application responsiveness and handle background tasks efficiently.',
-                'genre' => 'Technology',
-            ],
-            [
-                'title' => 'Laravel Testing: Unit and Feature Tests',
-                'content' => 'Testing ensures your application works as expected and prevents regressions. Laravel makes testing easy with PHPUnit integration and helpful testing utilities. We\'ll cover unit tests, feature tests, database testing, and mocking. You\'ll learn how to write comprehensive tests that give you confidence in your code and enable rapid development.',
-                'genre' => 'Technology',
-            ],
+           
         ];
 
         foreach ($posts as $index => $postData) {
-            // Alternate between users
-            $user = $users[$index % $users->count()];
+            // Alternate between user1 and user2
+            $user = $users[$index % count($users)];
 
             Post::create([
                 'user_id' => $user->id,

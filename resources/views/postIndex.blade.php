@@ -271,10 +271,16 @@
                                 <div class="flex gap-6">
                                     <div class="flex-1">
                                         <div class="flex items-center gap-3 mb-3">
-                                            <div
-                                                class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
-                                                {{ strtoupper(substr($post->user->name, 0, 1)) }}
-                                            </div>
+                                            @if ($post->user->avatar)
+                                                <img src="{{ asset('storage/' . $post->user->avatar) }}"
+                                                    alt="{{ $post->user->name }}"
+                                                    class="w-8 h-8 rounded-full object-cover">
+                                            @else
+                                                <div
+                                                    class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold text-sm">
+                                                    {{ strtoupper(substr($post->user->name, 0, 1)) }}
+                                                </div>
+                                            @endif
                                             <div>
                                                 <a href="/{{ '@' . $post->user->username }}"
                                                     class="font-semibold hover:underline text-sm">{{ $post->user->name }}</a>

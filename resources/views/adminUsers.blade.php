@@ -76,7 +76,7 @@
                                 <div @click="open = ! open">
                                     <button
                                         class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                                        <div>John Doe</div>
+                                        <div>{{ session('user_name') }}</div>
 
                                         <div class="ms-1">
                                             <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg"
@@ -177,8 +177,8 @@
                 <!-- Responsive Settings Options -->
                 <div class="pt-4 pb-1 border-t border-gray-200">
                     <div class="px-4">
-                        <div class="font-medium text-base text-gray-800">John Doe</div>
-                        <div class="font-medium text-sm text-gray-500">john@example.com</div>
+                        <div class="font-medium text-base text-gray-800">{{ session('user_name') }}</div>
+                        <div class="font-medium text-sm text-gray-500">{{ session('user_email') }}</div>
                     </div>
 
                     <div class="mt-3 space-y-1">
@@ -224,13 +224,25 @@
                     <div class="mb-6 flex items-center justify-between">
                         <div>
                             <h1 class="text-3xl font-bold text-gray-900">Manage Users</h1>
-                            <p class="text-gray-600 mt-1">View and manage all registered users</p>
+                            <p class="text-gray-600 mt-1">View and manage all registered users ({{ $users->total() }}
+                                total)</p>
                         </div>
                         <a href="/admin/dashboard"
                             class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium">
                             ← Back to Dashboard
                         </a>
                     </div>
+
+                    @if (session('success'))
+                        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+                    @if (session('error'))
+                        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                            {{ session('error') }}
+                        </div>
+                    @endif
 
                     <!-- Users Table -->
                     <div class="bg-white rounded-lg shadow-sm overflow-hidden">
@@ -264,156 +276,86 @@
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
-                                <!-- User 1: John Doe (Admin) -->
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="flex items-center">
-                                            <div
-                                                class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
-                                                J
+                                @forelse($users as $user)
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                @if ($user->avatar)
+                                                    <img src="{{ asset('storage/' . $user->avatar) }}"
+                                                        alt="{{ $user->name }}"
+                                                        class="w-10 h-10 rounded-full object-cover">
+                                                @else
+                                                    <div
+                                                        class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
+                                                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                                                    </div>
+                                                @endif
+                                                <div class="ml-3">
+                                                    <a href="/{{ '@' . $user->username }}"
+                                                        class="text-sm font-medium text-gray-900 hover:text-indigo-600">
+                                                        {{ $user->name }}
+                                                    </a>
+                                                    <p class="text-sm text-gray-500">&#64;{{ $user->username }}</p>
+                                                </div>
                                             </div>
-                                            <div class="ml-3">
-                                                <a href="/@john_doe"
-                                                    class="text-sm font-medium text-gray-900 hover:text-indigo-600">
-                                                    John Doe
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm text-gray-900">{{ $user->email }}</div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span
+                                                class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full {{ $user->role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-800' }}">
+                                                {{ ucfirst($user->role) }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            <div class="flex gap-3">
+                                                <span title="Posts">📝 {{ $user->posts_count }}</span>
+                                                <span title="Followers">👥 {{ $user->followersCount() }}</span>
+                                                <span title="Following">➡️ {{ $user->followingCount() }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {{ $user->created_at->format('M d, Y') }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <div class="flex items-center gap-3">
+                                                <a href="/{{ '@' . $user->username }}"
+                                                    class="text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer">
+                                                    View
                                                 </a>
-                                                <p class="text-sm text-gray-500">&#64;john_doe</p>
+                                                @if ($user->role !== 'admin')
+                                                    <form method="POST" action="/admin/users/{{ $user->id }}"
+                                                        class="inline">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit"
+                                                            onclick="return confirm('Are you sure you want to delete user {{ addslashes($user->name) }}?')"
+                                                            class="text-red-600 hover:text-red-900 hover:underline cursor-pointer">
+                                                            Delete
+                                                        </button>
+                                                    </form>
+                                                @endif
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm text-gray-900">john@example.com</div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span
-                                            class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">
-                                            Admin
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        <div class="flex gap-3">
-                                            <span title="Posts">📝 2</span>
-                                            <span title="Followers">👥 245</span>
-                                            <span title="Following">➡️ 89</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        Jan 15, 2024
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <div class="flex items-center gap-3">
-                                            <a href="/@john_doe"
-                                                class="text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer">
-                                                View
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                                <!-- User 2: Jane Smith -->
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="flex items-center">
-                                            <div
-                                                class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
-                                                J
-                                            </div>
-                                            <div class="ml-3">
-                                                <a href="/@jane_smith"
-                                                    class="text-sm font-medium text-gray-900 hover:text-indigo-600">
-                                                    Jane Smith
-                                                </a>
-                                                <p class="text-sm text-gray-500">&#64;jane_smith</p>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm text-gray-900">jane@example.com</div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span
-                                            class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
-                                            User
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        <div class="flex gap-3">
-                                            <span title="Posts">📝 2</span>
-                                            <span title="Followers">👥 180</span>
-                                            <span title="Following">➡️ 120</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        Feb 20, 2024
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <div class="flex items-center gap-3">
-                                            <a href="/@jane_smith"
-                                                class="text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer">
-                                                View
-                                            </a>
-                                            <button type="button"
-                                                onclick="if(confirm('Are you sure you want to delete this user?')) { alert('User Jane Smith deleted!'); }"
-                                                class="text-red-600 hover:text-red-900 hover:underline cursor-pointer">
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                                <!-- User 3: Mike Johnson -->
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="flex items-center">
-                                            <div
-                                                class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-semibold">
-                                                M
-                                            </div>
-                                            <div class="ml-3">
-                                                <a href="/@mike_johnson"
-                                                    class="text-sm font-medium text-gray-900 hover:text-indigo-600">
-                                                    Mike Johnson
-                                                </a>
-                                                <p class="text-sm text-gray-500">&#64;mike_johnson</p>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm text-gray-900">mike@example.com</div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span
-                                            class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
-                                            User
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        <div class="flex gap-3">
-                                            <span title="Posts">📝 2</span>
-                                            <span title="Followers">👥 320</span>
-                                            <span title="Following">➡️ 95</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        Mar 10, 2024
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <div class="flex items-center gap-3">
-                                            <a href="/@mike_johnson"
-                                                class="text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer">
-                                                View
-                                            </a>
-                                            <button type="button"
-                                                onclick="if(confirm('Are you sure you want to delete this user?')) { alert('User Mike Johnson deleted!'); }"
-                                                class="text-red-600 hover:text-red-900 hover:underline cursor-pointer">
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                            No users found.
+                                        </td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
+
+                    <!-- Pagination -->
+                    @if ($users->hasPages())
+                        <div class="mt-6">
+                            {{ $users->links() }}
+                        </div>
+                    @endif
                 </div>
             </div>
         </main>

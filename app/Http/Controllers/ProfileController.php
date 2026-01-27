@@ -25,6 +25,7 @@ class ProfileController extends Controller
             'username' => 'required|string|max:255',
             'email' => 'required|email',
             'bio' => 'nullable|string|max:1000',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
         $usernameExists = data_user_model::where('username', $request->username)
@@ -41,12 +42,27 @@ class ProfileController extends Controller
             return back()->withErrors(['email' => 'Email already taken']);
         }
 
-        $user->update([
+        $updateData = [
             'name' => $request->name,
             'username' => $request->username,
             'email' => $request->email,
             'bio' => $request->bio,
-        ]);
+        ];
+
+        // Handle avatar upload
+        if ($request->hasFile('avatar')) {
+            // Delete old avatar if exists
+            if ($user->avatar && file_exists(storage_path('app/public/' . $user->avatar))) {
+                unlink(storage_path('app/public/' . $user->avatar));
+            }
+
+            $file = $request->file('avatar');
+            $filename = time() . '_' . $user->id . '.' . $file->getClientOriginalExtension();
+            $file->storeAs('avatars', $filename, 'public');
+            $updateData['avatar'] = 'avatars/' . $filename;
+        }
+
+        $user->update($updateData);
 
         session([
             'user_name' => $user->name,
@@ -77,5 +93,36 @@ class ProfileController extends Controller
         ]);
 
         return back()->with('success', 'Password updated successfully!');
+    }
+
+    public function processDeleteAccount(Request $request)
+    {
+        $id = session('user_id');
+        $user = data_user_model::find($id);
+
+        // Delete all user's posts (which will cascade to comments and claps)
+        $user->posts()->each(function ($post) {
+            $post->comments()->delete();
+            $post->claps()->delete();
+            $post->delete();
+        });
+
+        // Delete all user's comments
+        $user->comments()->delete();
+
+        // Delete all user's claps
+        $user->claps()->delete();
+
+        // Delete all follows (as follower and as followed)
+        $user->followers()->delete();
+        $user->following()->delete();
+
+        // Delete the user account
+        $user->delete();
+
+        // Clear the session
+        session()->flush();
+
+        return redirect('/')->with('success', 'Your account has been deleted successfully.');
     }
 }

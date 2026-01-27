@@ -76,7 +76,7 @@
                                 <div @click="open = ! open">
                                     <button
                                         class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                                        <div>John Doe</div>
+                                        <div>{{ session('user_name') }}</div>
 
                                         <div class="ms-1">
                                             <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg"
@@ -177,8 +177,8 @@
                 <!-- Responsive Settings Options -->
                 <div class="pt-4 pb-1 border-t border-gray-200">
                     <div class="px-4">
-                        <div class="font-medium text-base text-gray-800">John Doe</div>
-                        <div class="font-medium text-sm text-gray-500">john@example.com</div>
+                        <div class="font-medium text-base text-gray-800">{{ session('user_name') }}</div>
+                        <div class="font-medium text-sm text-gray-500">{{ session('user_email') }}</div>
                     </div>
 
                     <div class="mt-3 space-y-1">
@@ -224,13 +224,19 @@
                     <div class="mb-6 flex items-center justify-between">
                         <div>
                             <h1 class="text-3xl font-bold text-gray-900">Manage Posts</h1>
-                            <p class="text-gray-600 mt-1">View and manage all articles</p>
+                            <p class="text-gray-600 mt-1">View and moderate all posts ({{ $posts->total() }} total)</p>
                         </div>
                         <a href="/admin/dashboard"
                             class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium">
                             ← Back to Dashboard
                         </a>
                     </div>
+
+                    @if (session('success'))
+                        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+                            {{ session('success') }}
+                        </div>
+                    @endif
 
                     <!-- Posts Table -->
                     <div class="bg-white rounded-lg shadow-sm overflow-hidden">
@@ -264,326 +270,81 @@
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
-                                <!-- Post 1 -->
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-start gap-3">
-                                            <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                                alt="Getting Started with Laravel 11"
-                                                class="w-16 h-16 object-cover rounded">
-                                            <div class="min-w-0 flex-1">
-                                                <a href="/@john_doe/getting-started-with-laravel-11"
-                                                    class="text-sm font-medium text-gray-900 hover:text-indigo-600 line-clamp-2">
-                                                    Getting Started with Laravel 11
-                                                </a>
-                                                <p class="text-xs text-gray-500 mt-1">Nov 01, 2025</p>
+                                @forelse($posts as $post)
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-start gap-3">
+                                                <img src="{{ asset('storage/' . $post->image) }}"
+                                                    alt="{{ $post->title }}" class="w-16 h-16 object-cover rounded">
+                                                <div class="min-w-0 flex-1">
+                                                    <a href="/{{ '@' . $post->user->username }}/{{ $post->slug }}"
+                                                        class="text-sm font-medium text-gray-900 hover:text-indigo-600 line-clamp-2">
+                                                        {{ $post->title }}
+                                                    </a>
+                                                    <p class="text-xs text-gray-500 mt-1">
+                                                        {{ $post->created_at->format('M d, Y') }}</p>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <a href="/@john_doe" class="text-sm text-gray-900 hover:text-indigo-600">
-                                            John Doe
-                                        </a>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded-full">
-                                            Technology
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span
-                                            class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                            Published
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        <div class="flex gap-3">
-                                            <span title="Claps">👏 42</span>
-                                            <span title="Comments">💬 7</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <div class="flex items-center gap-3">
-                                            <a href="/@john_doe/getting-started-with-laravel-11"
-                                                class="text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer">
-                                                View
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <a href="/@{{ $post - > user - > username }}"
+                                                class="text-sm text-gray-900 hover:text-indigo-600">
+                                                {{ $post->user->name }}
                                             </a>
-                                            <button type="button"
-                                                onclick="if(confirm('Are you sure you want to delete this post?')) { alert('Post Getting Started with Laravel 11 deleted!'); }"
-                                                class="text-red-600 hover:text-red-900 hover:underline cursor-pointer">
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                                <!-- Post 2 -->
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-start gap-3">
-                                            <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                                alt="10 Tips for Better Health"
-                                                class="w-16 h-16 object-cover rounded">
-                                            <div class="min-w-0 flex-1">
-                                                <a href="/@jane_smith/10-tips-for-better-health"
-                                                    class="text-sm font-medium text-gray-900 hover:text-indigo-600 line-clamp-2">
-                                                    10 Tips for Better Health
-                                                </a>
-                                                <p class="text-xs text-gray-500 mt-1">Nov 02, 2025</p>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded-full">
+                                                {{ $post->genre }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span
+                                                class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                Published
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            <div class="flex gap-3">
+                                                <span title="Claps">👏 {{ $post->claps_count }}</span>
+                                                <span title="Comments">💬 {{ $post->comments_count }}</span>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <a href="/@jane_smith" class="text-sm text-gray-900 hover:text-indigo-600">
-                                            Jane Smith
-                                        </a>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded-full">
-                                            Health
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span
-                                            class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                            Published
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        <div class="flex gap-3">
-                                            <span title="Claps">👏 35</span>
-                                            <span title="Comments">💬 5</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <div class="flex items-center gap-3">
-                                            <a href="/@jane_smith/10-tips-for-better-health"
-                                                class="text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer">
-                                                View
-                                            </a>
-                                            <button type="button"
-                                                onclick="if(confirm('Are you sure you want to delete this post?')) { alert('Post 10 Tips for Better Health deleted!'); }"
-                                                class="text-red-600 hover:text-red-900 hover:underline cursor-pointer">
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                                <!-- Post 3 -->
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-start gap-3">
-                                            <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                                alt="The Future of Space Exploration"
-                                                class="w-16 h-16 object-cover rounded">
-                                            <div class="min-w-0 flex-1">
-                                                <a href="/@mike_johnson/the-future-of-space-exploration"
-                                                    class="text-sm font-medium text-gray-900 hover:text-indigo-600 line-clamp-2">
-                                                    The Future of Space Exploration
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <div class="flex items-center gap-3">
+                                                <a href="/{{ '@' . $post->user->username }}/{{ $post->slug }}"
+                                                    class="text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer">
+                                                    View
                                                 </a>
-                                                <p class="text-xs text-gray-500 mt-1">Nov 03, 2025</p>
+                                                <form method="POST" action="/admin/posts/{{ $post->id }}"
+                                                    class="inline">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit"
+                                                        onclick="return confirm('Are you sure you want to delete this post: {{ addslashes($post->title) }}?')"
+                                                        class="text-red-600 hover:text-red-900 hover:underline cursor-pointer">
+                                                        Delete
+                                                    </button>
+                                                </form>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <a href="/@mike_johnson" class="text-sm text-gray-900 hover:text-indigo-600">
-                                            Mike Johnson
-                                        </a>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded-full">
-                                            Science
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span
-                                            class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                            Published
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        <div class="flex gap-3">
-                                            <span title="Claps">👏 58</span>
-                                            <span title="Comments">💬 12</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <div class="flex items-center gap-3">
-                                            <a href="/@mike_johnson/the-future-of-space-exploration"
-                                                class="text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer">
-                                                View
-                                            </a>
-                                            <button type="button"
-                                                onclick="if(confirm('Are you sure you want to delete this post?')) { alert('Post The Future of Space Exploration deleted!'); }"
-                                                class="text-red-600 hover:text-red-900 hover:underline cursor-pointer">
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                                <!-- Post 4 -->
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-start gap-3">
-                                            <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                                alt="World Cup 2026: What to Expect"
-                                                class="w-16 h-16 object-cover rounded">
-                                            <div class="min-w-0 flex-1">
-                                                <a href="/@john_doe/world-cup-2026-what-to-expect"
-                                                    class="text-sm font-medium text-gray-900 hover:text-indigo-600 line-clamp-2">
-                                                    World Cup 2026: What to Expect
-                                                </a>
-                                                <p class="text-xs text-gray-500 mt-1">Nov 04, 2025</p>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <a href="/@john_doe" class="text-sm text-gray-900 hover:text-indigo-600">
-                                            John Doe
-                                        </a>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded-full">
-                                            Sports
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span
-                                            class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                            Published
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        <div class="flex gap-3">
-                                            <span title="Claps">👏 28</span>
-                                            <span title="Comments">💬 8</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <div class="flex items-center gap-3">
-                                            <a href="/@john_doe/world-cup-2026-what-to-expect"
-                                                class="text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer">
-                                                View
-                                            </a>
-                                            <button type="button"
-                                                onclick="if(confirm('Are you sure you want to delete this post?')) { alert('Post World Cup 2026: What to Expect deleted!'); }"
-                                                class="text-red-600 hover:text-red-900 hover:underline cursor-pointer">
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                                <!-- Post 5 -->
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-start gap-3">
-                                            <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                                alt="Understanding Modern Politics"
-                                                class="w-16 h-16 object-cover rounded">
-                                            <div class="min-w-0 flex-1">
-                                                <a href="/@jane_smith/understanding-modern-politics"
-                                                    class="text-sm font-medium text-gray-900 hover:text-indigo-600 line-clamp-2">
-                                                    Understanding Modern Politics
-                                                </a>
-                                                <p class="text-xs text-gray-500 mt-1">Nov 05, 2025</p>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <a href="/@jane_smith" class="text-sm text-gray-900 hover:text-indigo-600">
-                                            Jane Smith
-                                        </a>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded-full">
-                                            Politics
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span
-                                            class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                            Published
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        <div class="flex gap-3">
-                                            <span title="Claps">👏 19</span>
-                                            <span title="Comments">💬 3</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <div class="flex items-center gap-3">
-                                            <a href="/@jane_smith/understanding-modern-politics"
-                                                class="text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer">
-                                                View
-                                            </a>
-                                            <button type="button"
-                                                onclick="if(confirm('Are you sure you want to delete this post?')) { alert('Post Understanding Modern Politics deleted!'); }"
-                                                class="text-red-600 hover:text-red-900 hover:underline cursor-pointer">
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                                <!-- Post 6 -->
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-start gap-3">
-                                            <img src="https://cdn.britannica.com/45/5645-050-B9EC0205/head-treasure-flower-disk-flowers-inflorescence-ray.jpg"
-                                                alt="Top Movies to Watch This Year"
-                                                class="w-16 h-16 object-cover rounded">
-                                            <div class="min-w-0 flex-1">
-                                                <a href="/@mike_johnson/top-movies-to-watch-this-year"
-                                                    class="text-sm font-medium text-gray-900 hover:text-indigo-600 line-clamp-2">
-                                                    Top Movies to Watch This Year
-                                                </a>
-                                                <p class="text-xs text-gray-500 mt-1">Nov 06, 2025</p>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <a href="/@mike_johnson" class="text-sm text-gray-900 hover:text-indigo-600">
-                                            Mike Johnson
-                                        </a>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded-full">
-                                            Entertainment
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span
-                                            class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                            Published
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        <div class="flex gap-3">
-                                            <span title="Claps">👏 47</span>
-                                            <span title="Comments">💬 15</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <div class="flex items-center gap-3">
-                                            <a href="/@mike_johnson/top-movies-to-watch-this-year"
-                                                class="text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer">
-                                                View
-                                            </a>
-                                            <button type="button"
-                                                onclick="if(confirm('Are you sure you want to delete this post?')) { alert('Post Top Movies to Watch This Year deleted!'); }"
-                                                class="text-red-600 hover:text-red-900 hover:underline cursor-pointer">
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                            No posts found.
+                                        </td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
+
+                    <!-- Pagination -->
+                    @if ($posts->hasPages())
+                        <div class="mt-6">
+                            {{ $posts->links() }}
+                        </div>
+                    @endif
                 </div>
             </div>
         </main>
