@@ -71,45 +71,60 @@ class MenuController extends Controller
         return view('postCreate');
     }
 
-    public function processCreatePost(Request $request)
-    {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'content' => 'required|string',
-            'genre' => 'required|string',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-        ], [
-            'title.required' => 'Title is required',
-            'content.required' => 'Content is required',
-            'genre.required' => 'Genre is required',
-            'image.required' => 'Image is required',
-            'image.image' => 'The file must be an image',
-            'image.max' => 'Image size must not exceed 2MB',
-        ]);
+    <?php
+public function processCreatePost(Request $request)
+{
+    $request->validate([
+        'title' => 'required|string|max:255',
+        'content' => 'required|string',
+        'genre' => 'required|string',
+        'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+    ]);
 
-        $slug = Str::slug($request->title);
-        $originalSlug = $slug;
-        $count = 1;
+    // Debug logging
+    \Log::info('File upload attempt', [
+        'has_file' => $request->hasFile('image'),
+        'is_valid' => $request->file('image') ? $request->file('image')->isValid() : false,
+        'storage_path' => storage_path('app/public/posts'),
+        'directory_exists' => file_exists(storage_path('app/public/posts')),
+        'is_writable' => is_writable(storage_path('app/public')),
+    ]);
 
-        while (Post::where('slug', $slug)->exists()) {
-            $slug = $originalSlug . '-' . $count;
-            $count++;
-        }
-
-        // Handle image upload (required)
-        $imagePath = $request->file('image')->store('posts', 'public');
-
-        Post::create([
-            'user_id' => session('user_id'),
-            'title' => $request->title,
-            'slug' => $slug,
-            'content' => $request->content,
-            'genre' => $request->genre,
-            'image' => $imagePath,
-        ]);
-
-        return redirect('/index?my_posts=1')->with('success', 'Post created successfully!');
+    // Create slug
+    $slug = Str::slug($request->title);
+    $originalSlug = $slug;
+    $count = 1;
+    while (Post::where('slug', $slug)->exists()) {
+        $slug = $originalSlug . '-' . $count;
+        $count++;
     }
+
+    // Ensure directory exists
+    $directory = storage_path('app/public/posts');
+    if (!file_exists($directory)) {
+        mkdir($directory, 0775, true);
+    }
+
+    // Upload image with error handling
+    try {
+        $imagePath = $request->file('image')->store('posts', 'public');
+        \Log::info('Image uploaded successfully', ['path' => $imagePath]);
+    } catch (\Exception $e) {
+        \Log::error('Image upload failed', ['error' => $e->getMessage()]);
+        return back()->withErrors(['image' => 'Upload failed: ' . $e->getMessage()])->withInput();
+    }
+
+    Post::create([
+        'user_id' => session('user_id'),
+        'title' => $request->title,
+        'slug' => $slug,
+        'content' => $request->content,
+        'genre' => $request->genre,
+        'image' => $imagePath,
+    ]);
+
+    return redirect('/index?my_posts=1')->with('success', 'Post created successfully!');
+}
 
     public function showEditPostPage($slug)
     {
